@@ -21,9 +21,9 @@ Answer narrow questions directly with evidence, limitations and a verification s
 
 | Mode | Trigger | Load |
 |---|---|---|
-| A. Pre-submission audit | A repository, build, metadata set, feature spec, or iOS 27 migration is being prepared | `references/guidelines-checklist.md`, `references/frameworks.md`, `references/ios27-readiness.md` |
-| B. Rejection recovery | The user supplies a rejection, asks why it happened, or needs a reply or appeal | `references/rejection-playbook.md` |
-| C. Human-craft audit | The user requests an audit of 4.3(b), templates, low effort, AI slop, differentiation, product polish, Apple design, Human Interface Guidelines, motion, gestures, materials, haptics, accessibility, or iPad adaptation | `references/human-craft-audit.md` |
+| A. Pre-submission audit | A repository, build, metadata set, feature spec, or iOS 27 migration is being prepared | [Checklist](references/guidelines-checklist.md), [frameworks](references/frameworks.md), [platform readiness](references/ios27-readiness.md) |
+| B. Rejection recovery | The user supplies a rejection, asks why it happened, or needs a reply or appeal | [Rejection playbook](references/rejection-playbook.md) |
+| C. Human-craft audit | The user requests an audit of 4.3(b), templates, low effort, AI slop, differentiation, product polish, Apple design, Human Interface Guidelines, motion, gestures, materials, haptics, accessibility, or iPad adaptation | [Craft audit](references/human-craft-audit.md) |
 
 Run A then C for a full pre-launch review. Run B then the relevant parts of A or C when a rejection exposes a product or configuration gap.
 
@@ -42,7 +42,7 @@ Exclude standalone SwiftUI implementation and debugging requests.
 
 Confirm app-project evidence at the supplied root. For a message, description, screenshots or metadata alone, review those materials directly. Never scan an unrelated directory or the skill installation.
 
-Set `SKILL_ROOT` to the trusted installation containing this SKILL.md. Run its scanner with absolute paths. For a single Markdown or chat response use `--format json` without `--output-dir`.
+Set `SKILL_ROOT` to the trusted installation containing this SKILL.md. Run the [scanner](scripts/app_store_review_scan.py) with absolute paths. Keep its [archive reader](scripts/ios_platform_review.py) alongside it. For a single Markdown or chat response use `--format json` without `--output-dir`.
 
 ```bash
 python3 "$SKILL_ROOT"/scripts/app_store_review_scan.py <project-path> --format all --output-dir <report-directory>
@@ -57,7 +57,7 @@ python3 "$SKILL_ROOT"/scripts/app_store_review_scan.py <project-path> \
 
 # Inspect an IPA, ZIP, or .xcarchive for build metadata and bundled files.
 python3 "$SKILL_ROOT"/scripts/app_store_review_scan.py <project-path> \
-  --archive <path-to-ipa-or-zip> --format all --output-dir <report-directory>
+  --archive <archive-path> --format all --output-dir <report-directory>
 
 # Inspect typed metadata files and Fastlane metadata roots.
 python3 "$SKILL_ROOT"/scripts/app_store_review_scan.py <project-path> \
@@ -82,11 +82,11 @@ For a recheck, match by finding ID **and** target or locale. Mark each previous 
 
 ### 3. Establish review scope
 
-List each app and extension by exact bundle ID and source. Compare generated settings, entitlements, privacy manifests, user-facing flows and store assets. Resolve generated configuration using `references/frameworks.md`. Without a built target, flag its membership and merged values for manual inspection.
+List each app and extension by exact bundle ID and source. Compare generated settings, entitlements, privacy manifests, user-facing flows and store assets. Without a built target, flag its membership and merged values for manual inspection.
 
 ### 4. Review the platform
 
-Apply `references/ios27-readiness.md` and the dated channels in `references/ios27-sources.md`. Compare each bundle's SDK, Xcode and minimum OS with the upload requirements. Scope upload blockers to the inspected artifact. Separate linked-SDK gates, toolchain support, runtime tests and future requirements.
+Use the [dated sources](references/ios27-sources.md) for the applicable release channel. Compare each bundle's SDK, Xcode and minimum OS with the upload requirements. Scope upload blockers to the inspected artifact. Separate linked-SDK gates, toolchain support, runtime tests and future requirements.
 
 Answer adoption questions directly. Trace the core workflow from first action to repeat value under 4.2 and 4.3. For AI claims, map each provider and fallback to data sent, consent and refusal behavior. Test device eligibility separately.
 
@@ -98,7 +98,7 @@ Start every Mode A deliverable with this exact line before any configuration fin
 Mode A: Pre-submission audit
 ```
 
-Use the feature table in [the checklist](references/guidelines-checklist.md) to select applicable checks. Review untyped copy even when the scanner found zero typed files. Treat `not_detected` as inconclusive.
+Select checks from the feature table. Review untyped copy even when the scanner found zero typed files. Treat `not_detected` as inconclusive.
 
 Open with one verdict:
 
@@ -106,19 +106,17 @@ Open with one verdict:
 - `NEEDS REVIEW`: warnings or essential manual checks remain.
 - `NOT READY`: one or more confirmed blockers exist.
 
-Follow `references/report-contract.md` for section order, finding fields, JSON and reviewer paths. Preserve scanner IDs. Base the final JSON on the full scan when available, retaining `platform_review`, bundle comparisons and the dated `release_watchlist`. Reconcile evidence, counts, verdict and grouped fixes across formats.
+Follow the [report contract](references/report-contract.md) for section order, finding fields, JSON and reviewer paths. Preserve scanner IDs. Base the final JSON on the full scan when available, retaining `platform_review`, bundle comparisons and the dated `release_watchlist`. Reconcile evidence, counts, verdict and grouped fixes across formats.
 
 ### When a visual report is requested
 
-Render self-contained HTML from reviewed JSON using [the visual report guide](references/visual-report-design.md). Include only findings, grades and reviewer statuses supported by that JSON.
+Use the [renderer](scripts/render_app_store_report.py) and [visual guide](references/visual-report-design.md) to produce self-contained HTML from reviewed JSON only.
 
 ```bash
 python3 "$SKILL_ROOT"/scripts/render_app_store_report.py <final-report.json> --output <report.html>
 ```
 
-Inspect the result at a desktop width near 1440 px and a mobile width near 390 px. Check light and dark appearance when possible, keyboard reading order, text contrast, wrapping, and print output. Return the Markdown, JSON, and HTML paths together. Call the HTML preliminary when it was generated directly from unreviewed scanner output.
-
-End the Markdown handoff with this exact path and verification block:
+Check wrapping at 390 and 1440 px, keyboard order, contrast, light/dark mode and print. Mark unreviewed output preliminary. End the Markdown handoff with this block.
 
 ```text
 Markdown: <path>
@@ -129,7 +127,7 @@ Verification: <what was inspected, including desktop and mobile width behavior>
 
 ## Mode B: Rejection recovery
 
-Follow `references/rejection-playbook.md` for evidence mapping, the reply and resubmission. If the sanitized message is missing, request it and the build number, then give a provisional diagnosis. Begin the analysis exactly as follows.
+If the sanitized message is missing, request it and the build number, then give a provisional diagnosis. Begin the analysis exactly as follows.
 
 ```text
 Mode B: Rejection recovery
@@ -139,11 +137,11 @@ Apple's message (verbatim):
 Response classification: <FIX | CLARIFY | APPEAL | REQUEST INTERPRETATION>
 ```
 
-Choose one classification. Put alternatives under `Contingencies`. For an unimplemented fix, acknowledge the concern and offer supporting evidence conditionally. Identify the rejected build when supplied. Keep proposals, anecdotes and unverified provenance out of the sendable reply. Never recommend evasion.
+Choose one classification. Put alternatives under `Contingencies`. For a pending fix, acknowledge the gap. Include a concrete evidence list in product replies, distinguishing available material from proposed attachments. For metadata, change only affected fields and locales. Identify the rejected build when supplied. Keep proposals, anecdotes and unverified provenance out of the sendable reply. Never recommend evasion.
 
 ## Mode C: Human-craft audit
 
-Use `references/human-craft-audit.md` for grading. For screens, interaction recordings or design questions, also apply `references/apple-design-review.md` within the same five dimensions.
+For screens, interaction recordings or design questions, also apply [Apple design checks](references/apple-design-review.md) within the same five dimensions.
 
 Start a dedicated audit or the craft section of a combined report with these six lines.
 
@@ -160,22 +158,4 @@ For similarity concerns, assess 4.3(a) portfolio duplication separately from the
 
 ## Current-policy check
 
-When policy wording matters, check the relevant [guidelines](https://developer.apple.com/app-store/review/guidelines/), [requirements](https://developer.apple.com/news/upcoming-requirements/), App Store Connect Help or release notes on developer.apple.com. Record dates, URLs and channels. Offline, use the bundled source dates and list what needs rechecking.
-
-## Packaged resources
-
-Read the relevant resources below using paths relative to this skill.
-
-- [references/apple-design-review.md](references/apple-design-review.md)
-- [references/evidence-policy.md](references/evidence-policy.md)
-- [references/frameworks.md](references/frameworks.md)
-- [references/guidelines-checklist.md](references/guidelines-checklist.md)
-- [references/human-craft-audit.md](references/human-craft-audit.md)
-- [references/ios27-readiness.md](references/ios27-readiness.md)
-- [references/ios27-sources.md](references/ios27-sources.md)
-- [references/rejection-playbook.md](references/rejection-playbook.md)
-- [references/report-contract.md](references/report-contract.md)
-- [references/visual-report-design.md](references/visual-report-design.md)
-- [scripts/app_store_review_scan.py](scripts/app_store_review_scan.py)
-- [scripts/ios_platform_review.py](scripts/ios_platform_review.py)
-- [scripts/render_app_store_report.py](scripts/render_app_store_report.py)
+When online and policy wording matters, check the relevant [guidelines](https://developer.apple.com/app-store/review/guidelines/), [requirements](https://developer.apple.com/news/upcoming-requirements/), App Store Connect Help or release notes on developer.apple.com. Record dates, URLs and channels. Offline, use the bundled source dates and list what needs rechecking.
