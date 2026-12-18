@@ -1,6 +1,8 @@
 {
   "skill_name": "app-store-review",
   "should_trigger": [
+    "Does this .ipa match the privacy disclosures in my App Store Connect export?",
+    "My app was rejected because Apple could not log in. Draft a reply without exposing our demo password.",
     "Review my iOS app before I submit it",
     "Why did Apple reject this build under 4.3?",
     "Check PrivacyInfo.xcprivacy in my widget",
@@ -17,6 +19,7 @@
     "Review this Xcode 27 migration for App Store compatibility"
   ],
   "should_not_trigger": [
+    "Find the bundle ID in this IPA without doing a submission audit",
     "Summarize the latest customer reviews of my app",
     "Optimize my Google Play listing",
     "Review this macOS kernel extension for security",
