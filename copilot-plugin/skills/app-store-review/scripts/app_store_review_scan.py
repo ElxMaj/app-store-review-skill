@@ -26,7 +26,7 @@ from render_app_store_report import render_report_html
 from ios_platform_review import ArchiveEvidence, collect_platform_review, read_archive
 
 
-VERSION = "2.1.1"
+VERSION = "2.1.2"
 POLICY_VERIFIED_AT = "2026-10-09"
 
 DEFAULT_IGNORED_DIRS = {
@@ -1462,6 +1462,8 @@ def render_markdown(report: Dict[str, Any]) -> str:
             if item["evidence"]["line"]:
                 location += f":{item['evidence']['line']}"
             lines.append(f"- Build ({item['kind']}): {item['key']} = {item['version'] or 'unresolved'} — {location}")
+            if item.get("assessment"):
+                lines.append(f"  {item['assessment']}")
         for item in platform["technologies"]:
             lines.append(f"- {item['title']}: {item['status']}")
             if item["status"] == "manual":

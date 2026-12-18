@@ -51,6 +51,51 @@ class IOS27ReviewTests(unittest.TestCase):
                 self.assertIn("Payload/Sample.app/Info.plist", findings[finding_id]["evidence"][0]["path"])
             self.assertEqual("NOT READY", report["verdict"])
 
+    def test_mixed_archive_keeps_each_upload_comparison_and_its_own_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.project(root)
+            app = self.valid_build(MinimumOSVersion="12.1")
+            del app["UILaunchScreen"]
+            widget = dict(DTPlatformName="iphoneos", DTSDKName="iphoneos26.0", MinimumOSVersion="11.0")
+            archive = self.archive(root, app, {"Payload/Sample.app/PlugIns/Widget.appex/Info.plist": widget})
+            report = self.scan(root, archive)
+            rows = {(r["bundle_kind"], r["key"]): r for r in report["platform_review"]["build_evidence"]
+                    if r["kind"] == "archive"}
+            self.assertEqual(len(rows), 6)
+            self.assertEqual(rows["extension", "DTXcode"]["comparison"], "unresolved")
+            self.assertEqual(rows["extension", "DTSDKName"]["comparison"], "meets_minimum")
+            self.assertEqual(rows["app", "MinimumOSVersion"]["comparison"], "below_minimum")
+            self.assertNotIn("launch_keys_present", rows["extension", "DTSDKName"])
+            self.assertEqual(rows["app", "DTSDKName"]["launch_keys_present"], [])
+            finding = next(f for f in report["findings"] if f["id"] == "ASR-UPLOAD-MINIMUM-OS")
+            by_bundle = {Path(e["path"]).parent.name: e["signal"] for e in finding["evidence"]}
+            self.assertIn("12.1", by_bundle["Sample.app"])
+            self.assertIn("11.0", by_bundle["Widget.appex"])
+            for rendered in (render_markdown(report), render_report_html(report)):
+                for row in rows.values():
+                    self.assertIn(row["assessment"], rendered)
+                self.assertIn("UILaunchStoryboards", rendered)
+                self.assertIn("dynamic scene", rendered)
+
+    def test_launch_comparison_depends_on_linked_sdk_and_escapes_reviewed_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.project(root)
+            for sdk, expected in (("iphoneos26.0", "does not apply"), ("iphoneos27.0", "Declared"),
+                                  ("iphoneos", "Verify the linked SDK")):
+                with self.subTest(sdk=sdk):
+                    report = self.scan(root, self.archive(root, self.valid_build(DTSDKName=sdk)))
+                    row = next(r for r in report["platform_review"]["build_evidence"]
+                               if r["key"] == "DTSDKName" and r["kind"] == "archive")
+                    self.assertIn(expected, row["assessment"])
+                    self.assertEqual(report["platform_review"]["runtime_test_status"], "not_run")
+                    self.assertNotIn("ASR-IOS27-LAUNCH-SCREEN", {f["id"] for f in report["findings"]})
+                    row["assessment"] = "<script>unsafe()</script>"
+                    html = render_report_html(report)
+                    self.assertNotIn(row["assessment"], html)
+                    self.assertIn("&lt;script&gt;unsafe()", html)
+
     def test_ios26_sdk_is_still_accepted_and_sdkroot_is_not_a_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

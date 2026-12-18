@@ -28,7 +28,7 @@ Do not rename the classification, add adjectives to it, or replace evidence-conf
 
 ## 1. Build the case record
 
-Capture before advising:
+Record what is available. Mark consequential gaps without filling them in:
 
 - app version and build
 - submission and rejection timestamps
@@ -63,17 +63,20 @@ If the wording is ambiguous, ask one precise interpretation question. Do not mak
 
 ### Guideline 2.3.7 price-reference recovery
 
-Choose `FIX` when Apple's cited field and the submitted metadata prove a direct
-price claim. For a cited subtitle, inspect every live subtitle localization and
-remove equivalent pricing claims only in the locales where they occur. Check
-default-locale and other fallback metadata plus localized screenshot and preview
-assets; repository or Fastlane files alone do not establish the live storefront.
+When the cited text proves a price claim in a subtitle, choose `FIX`. Record
+the exact field and phrase, then give a field-by-field remedy.
 
-Do not turn the rejection into a blanket ban on description pricing. Accurate,
-relevant price or price-change copy may remain in the description when it fits
-that context and matches current products and storefront availability. Treat
-release notes and genuine commerce UI contextually, and validate expected pricing,
-subscription, offer, and in-app purchase fields under their applicable rules.
+1. Inspect every live subtitle localization in App Store Connect. Remove the
+   claim and equivalents only where present. Local files cannot prove live state.
+2. Check what each storefront actually displays when translations are missing.
+   Trace the fallback subtitle **and** inherited product-page assets, including
+   text in screenshots and previews on default and custom pages. Preview and
+   save the corrected variants. List any uninspected locales or assets as manual.
+3. Explain the description separately in the answer. Accurate, relevant
+   price-change information can appear in the description when appropriate.
+   Verify the product, dates, currency and storefront first. Avoid stale claims,
+   keyword stuffing and indiscriminate removal of legitimate commerce details.
+   See [Guideline 2.3.7](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata).
 
 Keep `CLARIFY`, `REQUEST INTERPRETATION`, and `APPEAL` available when the cited
 field is wrong, unavailable in the supplied evidence, or contextually legitimate.
@@ -117,10 +120,9 @@ Choose when the finding is correct or the submitted evidence cannot satisfy the 
 Provide:
 
 - root cause
-- exact change
-- build number containing the change
-- verification steps
-- attachment showing the corrected route when helpful
+- proposed change, clearly distinguished from any verified implementation
+- affected build if known, and replacement build only if supplied
+- verification steps and evidence to collect before resubmission
 
 ### CLARIFY
 
@@ -211,56 +213,51 @@ Include only evidence that exists:
 3. ownership, license, or transformation evidence
 4. explanation of shared framework code when relevant
 5. product-page and first-run screenshots showing distinct value
-6. changes in the new build
+6. verified changes, only when a replacement build exists
 7. one precise request for re-review or clarification
-
-Do not say "built from scratch" unless repository history and provenance support it.
 
 ## 5. Draft the Resolution Center reply
 
-Apple's current App Store Connect Help confirms that developers can correspond with App Review and attach screenshots or supporting documents. It does not prescribe an ideal word count.
+Before writing, distinguish the rejected build, verified changes since rejection,
+and proposed work. Keep proposals in the analysis. A `FIX` decision identifies
+what needs to change. It supplies **no evidence** that a fix has shipped.
 
-Use this shape:
+| Evidence available | What the developer can say now |
+|---|---|
+| Product change needed, no replacement build supplied | Acknowledge the specific concern and identify the rejected version/build. Describe only current behavior. Offer supporting material and ask one useful question if needed. Defer re-review until the revised build exists. |
+| Existing capability missed | Give a verified path, setup and expected outcome in the cited build. Refer to the secure review-access field if needed. |
+| Change verified | Identify the corrected field or build and how to reproduce the result. Request re-review of that specific change. |
 
-```text
-Thank you for the review of version <VERSION>, build <BUILD>, under Guideline <NUMBER>.
+For a product distinction issue, an honest reply before any changes might read:
 
-We <fixed the issue | would like to clarify the review path>:
-1. <Exact screen and control>
-2. <Next action>
-3. <Expected result>
+> Hello App Review Team, thank you for reviewing [version and build]. We understand
+> the concern about [specific overlap in Apple's message]. We will revisit that
+> workflow before resubmitting. We can provide a short screen recording of the
+> current flow if useful. Is there another part of the experience you would like
+> us to address?
 
-<For a fix: state the root cause and exact change.>
-<For access: provide credential placeholders, region, setup, and attachment names.>
-<For 4.3: summarize specific audience, unique workflow, and provenance evidence.>
+Use the supplied values and omit unknowns. Never turn a suggested redesign into
+a named feature, tap path, new build or attachment. Offer evidence conditionally
+unless its presence is confirmed. Omit unsupported claims of original authorship,
+independent development, or absence of shared code or assets. An author's account
+of how they built the app belongs in the analysis with attribution. A private
+repository or first submission cannot establish lineage.
 
-Please let us know if you need <one specific missing detail>, or re-review build <BUILD> using the steps above.
-```
+For metadata edits, keep the send condition outside the draft. Before verification
+use present intent, for example “We will remove the cited price reference from the
+subtitle.” After the edit is saved and checked, a suitable reply is:
 
-Quality checks:
+> Thank you for the review under Guideline 2.3.7. We removed the cited price
+> reference from the subtitle. Please re-review the updated metadata.
 
-- factual and respectful
-- exact navigation and build number
-- no emotional argument or legal threat
-- no promise to fix a known issue after approval
-- no unverified claim
-- attachments named in the message
-- one requested next action
+Name only verified fields and changes. Avoid “all pricing language” or “every
+locale” unless the evidence covers that scope. Include version, build, locale
+or attachments only if known and useful.
 
-For a 2.3.7 metadata fix, use this narrower shape after verifying the facts:
-
-```text
-Thank you for the review under Guideline 2.3.7.
-
-We removed the price reference from the <VERIFIED FIELD> in <VERIFIED LOCALES>.
-<If verified: No binary or bundled configuration changed, and we retained version
-<VERSION>, build <BUILD>.>
-
-Please re-review the corrected metadata. <Name only verified attachments, if any.>
-```
-
-Name only verified fields, locales, version, build, changes, and attachments.
-Omit an unverified placeholder instead of guessing its value.
+Read the reply alone before returning it. For each past-tense change, feature,
+ownership claim, number and attachment, locate its support in the case record.
+Delete anything that relies on caveats in the analysis. Keep the message
+respectful, with one next step and no promises of fixes after approval.
 
 ## 6. Escalation and resubmission
 

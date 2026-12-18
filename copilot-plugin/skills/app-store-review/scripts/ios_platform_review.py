@@ -31,6 +31,15 @@ SUBMISSION_REQUIREMENTS = {
     "deployment_major": {"minimum": 13, "effective_at": "2026-09-09", "source": REQUIREMENTS_URL},
 }
 
+UPLOAD_CHECKS = (
+    ("DTSDKName", "sdk_major", "ASR-UPLOAD-SDK", "Archive uses an SDK below the submission minimum",
+     "Update the build toolchain at its authored CI/Xcode source and rebuild with a supported iOS SDK."),
+    ("DTXcode", "xcode_major", "ASR-UPLOAD-XCODE", "Archive uses Xcode below the submission minimum",
+     "Select an eligible Xcode toolchain for the release build and verify CI actually used it."),
+    ("MinimumOSVersion", "deployment_major", "ASR-UPLOAD-MINIMUM-OS", "Archive deployment target below the submission minimum",
+     "Choose an eligible deployment target supported by the actual toolchain for each affected target and rebuild."),
+)
+
 RELEASE_WATCHLIST = [
     {"id": "duo_launch", "title": "iPhone Duo customer availability", "status": "announced",
      "release_channel": "27.1 development support", "timing": "October 23, 2026",
@@ -241,11 +250,11 @@ def collect_platform_review(ctx: Any, archive: ArchiveEvidence) -> Dict[str, Any
     def signal(path: str, key: str, line: Optional[int] = None) -> Dict[str, Any]:
         return {"path": path, "line": line, "signal": f"Platform evidence: {key}"}
 
-    def add_build(kind: str, path: str, key: str, value: Any, line: Optional[int] = None) -> Optional[int]:
-        normalized = normalized_version(key, value)
-        build_evidence.append({"kind": kind, "key": key, "version": normalized,
-                               "evidence": signal(path, key, line)})
-        return version_major(normalized)
+    def add_build(kind: str, path: str, key: str, value: Any, line: Optional[int] = None) -> Dict[str, Any]:
+        row = {"kind": kind, "key": key, "version": normalized_version(key, value),
+               "evidence": signal(path, key, line)}
+        build_evidence.append(row)
+        return row
 
     def blocker(finding_id: str, title: str, evidence: Dict[str, Any], reason: str, fix: str, source_url: str) -> None:
         findings.append({"id": finding_id, "severity": "blocker", "title": title,
@@ -300,25 +309,39 @@ def collect_platform_review(ctx: Any, archive: ArchiveEvidence) -> Dict[str, Any
         if platform is None and not sdk_raw.startswith("iphoneos"):
             continue
         path = f"archive:{ctx.archive.name}/{bundle['path']}"
-        sdk = add_build("archive", path, "DTSDKName", sdk_raw)
-        xcode = add_build("archive", path, "DTXcode", values.get("DTXcode"))
-        minimum = add_build("archive", path, "MinimumOSVersion", values.get("MinimumOSVersion"))
-        if sdk is not None and sdk < SUBMISSION_REQUIREMENTS["sdk_major"]["minimum"]:
-            blocker("ASR-UPLOAD-SDK", "Archive uses an SDK below the submission minimum", signal(path, "DTSDKName"),
-                    f"The bundle plist records iOS SDK {sdk}; the bundled policy requires iOS SDK 26 or later since April 28, 2026.",
-                    "Update the build toolchain at its authored CI/Xcode source and rebuild with a supported iOS SDK.", REQUIREMENTS_URL)
-        if xcode is not None and xcode < SUBMISSION_REQUIREMENTS["xcode_major"]["minimum"]:
-            blocker("ASR-UPLOAD-XCODE", "Archive uses Xcode below the submission minimum", signal(path, "DTXcode"),
-                    f"The bundle plist records Xcode {xcode}; the bundled policy requires Xcode 26 or later since April 28, 2026.",
-                    "Select an eligible Xcode toolchain for the release build and verify CI actually used it.", REQUIREMENTS_URL)
-        if minimum is not None and minimum < SUBMISSION_REQUIREMENTS["deployment_major"]["minimum"]:
-            blocker("ASR-UPLOAD-MINIMUM-OS", "Archive deployment target is below iOS 13", signal(path, "MinimumOSVersion"),
-                    f"The bundle plist declares iOS {minimum}; iOS/iPadOS uploads must target iOS 13 or later since September 9, 2026.",
-                    "Raise the relevant authored app/extension deployment setting to an eligible version and rebuild.", REQUIREMENTS_URL)
-        if sdk is not None and sdk >= 27 and bundle["kind"] == "app" and not any(key in values for key in LAUNCH_KEYS):
-            blocker("ASR-IOS27-LAUNCH-SCREEN", "iOS 27 archive has no launch-screen declaration", signal(path, "Launch screen keys absent"),
-                    "An iOS/iPadOS app built with SDK 27 or later must include one of the four supported launch-screen plist keys. The inspected app bundle has none.",
-                    "Configure a launch screen at the authored native or framework configuration source; verify its resource exists in the rebuilt app bundle.", LAUNCH_SCREEN_URL)
+        for key, requirement, finding_id, title, fix in UPLOAD_CHECKS:
+            row = add_build("archive", path, key, values.get(key))
+            rule = SUBMISSION_REQUIREMENTS[requirement]
+            floor = rule["minimum"]
+            major = version_major(row["version"])
+            result = "unresolved" if major is None else "below_minimum" if major < floor else "meets_minimum"
+            row.update(bundle_kind=bundle["kind"], requirement=requirement, comparison=result,
+                       assessment=f"Upload minimum {floor} ({rule['effective_at']}): {result.replace('_', ' ')}.")
+            if result == "below_minimum":
+                # A finding can span several bundles. Keep each value with its own path.
+                blocker(finding_id, title, signal(path, f"{key} = {row['version']}"),
+                        f"The recorded {key} is below the bundled upload minimum of {floor} effective {rule['effective_at']}.",
+                        fix, rule["source"])
+            if key != "DTSDKName" or bundle["kind"] != "app":
+                continue
+            row["launch_keys_present"] = [name for name in LAUNCH_KEYS if name in values]
+            if major is None:
+                row["assessment"] += " Verify the linked SDK before applying launch requirements."
+            elif major < 27:
+                row["assessment"] += " The SDK 27 launch-screen gate does not apply. Test launch on the target OS."
+            else:
+                if row["launch_keys_present"]:
+                    row["assessment"] += " Declared: " + ", ".join(row["launch_keys_present"]) + ". Verify resources."
+                else:
+                    missing = "Missing " + ", ".join(LAUNCH_KEYS)
+                    row["assessment"] += " " + missing + "."
+                    blocker("ASR-IOS27-LAUNCH-SCREEN", "iOS 27 archive has no launch-screen declaration",
+                            signal(path, missing),
+                            "An app linked against SDK 27 or later needs a launch-screen declaration for upload.",
+                            "Configure a launch screen in the authored configuration and check its resources in the rebuilt app.",
+                            LAUNCH_SCREEN_URL)
+                row["assessment"] += (" Separately verify static or dynamic scene configuration, cold launch and "
+                                      "restoration in the same build. Plist inspection cannot prove runtime behavior.")
 
     ctx.add_manual("ASR-MANUAL-DEPLOYMENT", "Verify supported OS and per-target build settings",
                    "Authored settings, a compiler language mode, and SDKROOT alone do not establish the submitted toolchain or every executable bundle's minimum OS.",

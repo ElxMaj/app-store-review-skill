@@ -107,6 +107,10 @@ Read `references/ios27-readiness.md` for Mode A and any rejection/migration invo
 
 Start with actual upload gates and linked-SDK migrations, then review applicable AI/providers, Siri/search, SwiftUI/UIKit, widgets/extensions, background assets, media, games, Pencil, health/home, identity/security, tracking, and commerce. Check scene and foldable behavior, accessible system materials, icons and navigation, and the new product-page/search assets. Treat the coverage map as routing; inspect native bridges and product evidence when imports are absent.
 
+For migration reports, give each bundle its own plist path and observed SDK, Xcode and minimum OS against the dated requirements. Pair the app's launch-screen upload check with a separate cold-launch and scene-restoration test. Record static or dynamic scene setup and what still needs execution. Separate the upload floor from the selected toolchain's supported targets. Cite its exact compatibility row or leave support manual.
+
+When asked whether adoption is required, answer directly. Optional frameworks, styling and commerce features confer no compliance or differentiation credit by themselves. Assess the current core workflow, its value over alternatives and missing product evidence under 4.2 and 4.3. For marketing claims test processing location separately from device and region eligibility, then give a verification path for each claim.
+
 The scanner uses a dated platform snapshot and never browses or runs the app. Keep linked SDK, deployment target, test OS, hardware, language, region and channel distinct. Use archive evidence for SDK/deployment/launch-screen blockers; keep scene behavior, signed capabilities, provider routing, layout and feature eligibility manual until verified. Track 27.1 Duo and 27.2 beta changes separately, including announced deadlines. Never make a future screenshot requirement a current blocker.
 
 ## Mode A: Pre-submission audit
@@ -129,9 +133,11 @@ Read and follow `references/report-contract.md` completely for report order, fin
 
 ### When a visual report is requested
 
+When a scan exists, start from a copy of the complete scanner JSON. Retain all bundle comparisons, evidence, technology rows, dated requirements and watchlist entries. Add reviewed findings, grouped fixes and manual checks there before writing the narrative. Reconcile counts, verdict and scope across the requested formats.
+
 Treat the reviewed JSON report as the canonical source. Do not render a finding, grade, count, or reviewer-path status that is absent from that JSON.
 
-Use [the bundled visual report guide](references/visual-report-design.md) for typography, accessibility and layout. The report needs no external skills, scripts or fonts.
+Use [the bundled visual report guide](references/visual-report-design.md) for typography, accessibility and layout. Use only the bundled resources for rendering.
 
 Build in three passes: structure, type and color, then polish. Use the report's fixed editorial direction instead of inventing a new dashboard theme for each app. The report must remain clearly independent and must not copy App Store Connect, use Apple logos, or imply Apple endorsement.
 
@@ -153,6 +159,8 @@ Verification: <what was inspected, including desktop and mobile width behavior>
 ```
 
 ## Mode B: Rejection recovery
+
+Separate the **reply the developer can send today** from the recovery plan. If a fix is needed and the record ends at rejection, draft an acknowledgment using the rejected build when known and offer relevant evidence conditionally. Keep proposed features and future builds out of the reply. Never claim a change, attachment or provenance without proof. For metadata issues distinguish the cited field, live localizations and fallback assets from legitimate description content.
 
 If the message is missing, request the redacted text and build number, then give a provisional analysis from available evidence. Never fabricate a quote or include credentials. Read and follow `references/rejection-playbook.md` completely for sentence mapping, classification, evidence gaps, recovery patterns, reply fields, contingencies, resubmission, and verification.
 
@@ -185,7 +193,7 @@ Microcopy and states: <DISTINCT | CREDIBLE | GENERIC | HIGH RISK | UNVERIFIED>
 Product page: <DISTINCT | CREDIBLE | GENERIC | HIGH RISK | UNVERIFIED>
 ```
 
-Grades summarize evidence, not approval probability. Do not substitute strength ratings, numbers, or approval odds. Return the five highest-impact interventions, prioritize genuine product depth, and say plainly when a saturated-category app needs a stronger reason to exist.
+For similarity concerns, assess 4.3(a) portfolio duplication separately from the 4.3(b) test for a meaningfully different or improved experience. Tie the verdict to the first useful outcome. Avoid approval odds. Rank five interventions by product impact, each with evidence, rationale, one effort size (S, M or L) and a testable result.
 
 ## Current-policy check
 
