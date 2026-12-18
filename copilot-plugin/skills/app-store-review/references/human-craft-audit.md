@@ -8,7 +8,7 @@ Use this audit for Guideline 4.3(b), low-effort concerns, template similarity, o
 
 `OFFICIAL`: The June 8, 2026 wording of 4.3(b) rejects new submissions in mature categories unless they provide a meaningfully different or improved experience, and describes some low-effort categories as adding no value.
 
-Audit the symptoms. Do not label an app AI-generated from visual style, code style, or copy.
+For a similarity concern, explain both parts of [Guideline 4.3](https://developer.apple.com/app-store/review/guidelines/#spam) in the audit. Apply the June 8, 2026 change to the actual first-session outcome. Compare the user's job, the default category experience and the improvement the reviewer can reproduce. A category label alone cannot settle 4.3(b). Separately assess 4.3(a), which concerns distributing the same app under multiple Bundle IDs. One app can lack distinction even with no portfolio overlap. Template reuse alone cannot establish duplicate submissions or AI authorship.
 
 When only a product description is supplied, complete the audit instead of stopping for files. Grade claims supported by that description conservatively, grade every screen, provenance, accessibility, and product-page dimension without evidence as `UNVERIFIED`, and make each intervention conditional on the missing evidence it addresses.
 
@@ -234,5 +234,7 @@ Product page: <GRADE>
 ## Unverified surfaces
 <screens, archive, metadata, provenance, or comparisons still needed>
 ```
+
+For each intervention choose one effort estimate based on its smallest testable scope. Use S for a local edit, M for a change across a flow, or L for a new capability. State any dependency separately.
 
 If product distinction is `HIGH RISK`, lead with the product change required. Do not bury it beneath icon, color, copy, or animation suggestions.

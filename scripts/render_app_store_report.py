@@ -458,11 +458,12 @@ def render_platform_review(report: Mapping[str, Any]) -> str:
         if not isinstance(item, Mapping):
             continue
         evidence = item.get("evidence") if isinstance(item.get("evidence"), Mapping) else {}
+        assessment = f'<p>{escape(item["assessment"])}</p>' if item.get("assessment") else ""
         build_rows.append(
             '<article class="manual-card"><span class="grade">'
             f'{escape(item.get("kind"))}</span><div class="row-copy">'
             f'<h3>{escape(item.get("key"))}: {escape(item.get("version"), "Unresolved")}</h3>'
-            f'<p class="mono">{escape(evidence_location(evidence))}</p></div></article>'
+            f'<p class="mono">{escape(evidence_location(evidence))}</p>{assessment}</div></article>'
         )
     technology_rows = []
     undetected = []

@@ -75,7 +75,7 @@ Emit UTF-8 JSON with this top-level shape:
   "limitations": [],
   "scanner": {
     "name": "app_store_review_scan",
-    "version": "2.1.1"
+    "version": "2.1.2"
   }
 }
 ```
@@ -138,6 +138,13 @@ checks live sources and records URLs and the verification date. The scanner alwa
 emits `runtime_test_status = not_run`. A reviewed report may use `partial` or
 `executed` only with a recorded test matrix and results; `executed` does not imply
 every test passed.
+
+For archive rows, `bundle_kind` identifies the app or extension and `requirement`
+links to the dated entry in `submission_requirements`. The `comparison` is
+`meets_minimum`, `below_minimum` or `unresolved` for that one field only.
+Retain the per-row `assessment` and the app SDK row's `launch_keys_present`.
+A declared key still needs resource verification. Keep the scene lifecycle
+check manual until tested, even after fixing a missing launch declaration.
 
 Build evidence distinguishes `authored` from `archive` values. Versions are
 normalized; unresolved values stay manual rather than being guessed from the
