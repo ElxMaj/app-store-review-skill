@@ -21,6 +21,7 @@
   };
 
   document.querySelectorAll("[data-copy-target]").forEach((button) => {
+    button.hidden = false;
     button.addEventListener("click", async () => {
       const target = document.getElementById(button.dataset.copyTarget);
       const status = document.getElementById(button.dataset.copyStatus);

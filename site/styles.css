@@ -2,14 +2,14 @@
   color-scheme: light;
   --night: #070a10;
   --night-raised: #0d111b;
-  --ink: #111318;
-  --paper: #f6f3eb;
+  --ink: #18251f;
+  --paper: #f8f8f2;
   --paper-raised: #fffdf7;
   --muted: #62656c;
   --quiet: #61646b;
   --rule: rgb(17 19 24 / 16%);
   --rule-strong: rgb(17 19 24 / 42%);
-  --blue: #3559d8;
+  --blue: #185945;
   --blue-bright: #87a1ff;
   --evidence: #147cff;
   --evidence-deep: #0b68d8;
@@ -20,7 +20,7 @@
   --coral: #ff654f;
   --mint: var(--verified);
   --gold: #eadb93;
-  --max: 1320px;
+  --max: 1160px;
   --copy: 1180px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -31,7 +31,7 @@
 
 html {
   scroll-behavior: smooth;
-  background: var(--night);
+  background: var(--paper);
 }
 
 body {
@@ -145,45 +145,11 @@ p {
   min-height: 44px;
   align-items: center;
   gap: 12px;
-  font-size: 12px;
-  font-weight: 760;
-  letter-spacing: 0.09em;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
   text-decoration: none;
-  text-transform: uppercase;
   white-space: nowrap;
-}
-
-.brand-mark {
-  position: relative;
-  display: flex;
-  width: 35px;
-  height: 35px;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border: 1px solid currentColor;
-}
-
-.brand-mark::after {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--night);
-  border-radius: 50%;
-  background: var(--verified);
-  content: "";
-}
-
-.brand-mark i {
-  width: 3px;
-  height: 19px;
-  background: currentColor;
-}
-
-.brand-mark i:last-child {
-  opacity: 0.42;
 }
 
 .site-nav {
@@ -210,9 +176,8 @@ p {
   color: var(--ink);
 }
 
-.site-header-dark .site-nav a:hover,
 .nav-github {
-  color: #f8f7f3;
+  color: var(--ink);
 }
 
 .nav-github {

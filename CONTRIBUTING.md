@@ -10,7 +10,9 @@ Add the case to `references/evidence-policy.md`. Include the guideline number, A
 
 Policy or manual-check changes belong in `references/guidelines-checklist.md`. Framework-specific interpretation belongs in `references/frameworks.md`. Deterministic checks and false-positive fixes belong in `scripts/app_store_review_scan.py` with a regression test in `scripts/tests/test_app_store_review_scan.py`.
 
-Run before opening a pull request:
+Run `python3 .github/scripts/package_skill.py` after changing the root skill, references or Python tools. This refreshes the Copilot copy and portable archive.
+
+Before opening a pull request, run the following checks. For site changes, also run `npm ci`, `npx playwright install chromium` and `npm run test:landing-layout`.
 
 ```bash
 python3 -m unittest discover -s scripts/tests -v

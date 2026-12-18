@@ -6,6 +6,29 @@ This checklist supports iOS and iPadOS. Apply only the sections relevant to the 
 
 Use `references/ios27-readiness.md` for the iOS 27 engineering, design, accessibility, Duo, commerce and product-page review. It distinguishes active gates from optional features, point-release behavior, beta changes and future deadlines.
 
+## Route by feature
+
+For every app check submission gates, completeness, metadata, applicable privacy and technical behavior, then walk the reviewer path. Add the rows supported by product evidence. Treat checklist severities as the impact **if a violation is confirmed**.
+
+| When the app includes | Follow this path |
+|---|---|
+| Login or account creation | §§4–5. Try guest access, login, recovery, then in-app deletion. Check 4.8 exceptions before recommending a new provider. |
+| Paid features or a trial | §6. Compare storefront, purchase mechanism, actual renewal amount, cancellation terms and restore on a second device. |
+| Uploads, social or generative tools | §§4, 7. Trace data recipients, decline consent, report a test post and verify moderation outcomes. |
+| Remote flags, extensions or generated native code | §§1, 4, 8. Compare Release configuration with each installed bundle and the features described in review notes. |
+| Similar apps or a template | §5 and the [craft audit](human-craft-audit.md). Compare the first useful task and the developer's portfolio. |
+| Children, health, finance, gambling, VPN or accessories | §10. Identify the specific category and territory before requesting evidence. |
+
+### Targeted policy checks
+
+Rechecked 2026-12-18 against Apple's [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (October 16 revision) and [App information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/). These checks update the relevant rows below. The platform snapshot has its own date.
+
+- `OFFICIAL` **1.2** includes AI content creation. Check prevention of abuse including nonconsensual intimate imagery, reporting, blocking, contact, timely removal and remediation after notice. A text model import alone does not establish a creation or sharing flow.
+- `OFFICIAL` **2.3.14** applies to creative assets in search and on the product page. Check brand relevance, audience suitability, misleading references, unverifiable promises and specific or discounted prices. Review screenshots separately under 2.3.3.
+- `OFFICIAL` **2.5.19** covers hidden, dormant or undocumented functionality. Compare review notes, remote flags and release routes for a regular user and the review account. Flag infrastructure alone is insufficient evidence.
+- `OFFICIAL` **3.1.1(a)** distinguishes the US storefront from entitlement-dependent routes elsewhere. Verify storefront and destination before classifying a digital purchase link.
+- `OFFICIAL` Localized names allow 2–30 characters and subtitles up to 30. The scanner counts normalized code points. Confirm complex Unicode and fallback localizations in the store editor.
+
 ## Contents
 
 1. Submission gates

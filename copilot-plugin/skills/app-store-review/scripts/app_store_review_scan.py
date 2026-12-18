@@ -26,11 +26,14 @@ from render_app_store_report import render_report_html
 from ios_platform_review import ArchiveEvidence, collect_platform_review, read_archive
 
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 POLICY_VERIFIED_AT = "2026-10-09"
 
 DEFAULT_IGNORED_DIRS = {
     ".git",
+    ".agents",
+    ".claude",
+    ".codex",
     ".hg",
     ".svn",
     ".build",
@@ -309,7 +312,7 @@ def parse_metadata_spec(value: str, root: Path) -> MetadataInput:
 def collect_metadata_inputs(ctx: ScanContext) -> None:
     conventional_root = ctx.root / "fastlane" / "metadata"
     roots = list(ctx.metadata_roots)
-    if conventional_root.is_dir():
+    if conventional_root.is_dir() and not conventional_root.is_symlink() and not conventional_root.parent.is_symlink():
         roots.append(conventional_root)
 
     discovered: List[MetadataInput] = []
@@ -324,6 +327,7 @@ def collect_metadata_inputs(ctx: ScanContext) -> None:
                 path
                 for path in metadata_root.iterdir()
                 if path.is_dir()
+                and not path.is_symlink()
                 and path.name != "review_information"
                 and SAFE_LOCALE_PATTERN.fullmatch(path.name)
             ),
@@ -333,7 +337,7 @@ def collect_metadata_inputs(ctx: ScanContext) -> None:
             locale = locale_directory.name
             for filename, field in sorted(METADATA_FILENAMES.items()):
                 candidate = locale_directory / filename
-                if not candidate.is_file():
+                if candidate.is_symlink() or not candidate.is_file():
                     continue
                 path = candidate.resolve()
                 discovered.append(
@@ -386,6 +390,30 @@ def normalize_metadata_text(value: str) -> str:
     normalized = unicodedata.normalize("NFKC", value).casefold()
     normalized = re.sub(r"[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]", "-", normalized)
     return re.sub(r"[\s\u2007\u200b\u202f\u2060]+", " ", normalized).strip()
+
+
+def scan_metadata_lengths(ctx: ScanContext) -> None:
+    """Check localized App Information without echoing the submitted copy."""
+    for item in ctx.metadata_inputs:
+        if item.field not in {"name", "subtitle"}:
+            continue
+        value = unicodedata.normalize("NFC", ctx.metadata_contents[item].lstrip("\ufeff").strip())
+        minimum = 2 if item.field == "name" else 0
+        if minimum <= len(value) <= 30:
+            continue
+        # Code points can overcount emoji sequences and combined characters.
+        bounds = "2–30" if minimum else "at most 30"
+        ctx.add_finding(Finding(
+            f"ASR-METADATA-LENGTH-{item.field.upper()}", "warning",
+            f"Check localized {item.field} length", "App Store Connect • App information",
+            "official", [Evidence(item.display_path, 1,
+                f"field={item.field}; locale={item.locale}; NFC code points={len(value)}")],
+            f"App Store Connect specifies {bounds} characters for this field. "
+            "Local Unicode counts can differ from the store counter. "
+            "https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/",
+            "Adjust only the affected localization if the store confirms the limit.",
+            "Check the field counter in App Store Connect and verify the saved value.",
+        ))
 
 
 def scan_metadata_pricing(ctx: ScanContext) -> None:
@@ -490,7 +518,9 @@ def walk_files(root: Path, include_dependencies: bool = False) -> Iterable[Path]
         ]
         current_path = Path(current)
         for filename in filenames:
-            yield current_path / filename
+            path = current_path / filename
+            if not path.is_symlink() and path.is_file():
+                yield path
 
 
 def evidence_for_match(text_file: TextFile, match: re.Match[str]) -> Evidence:
@@ -525,7 +555,7 @@ def is_test_path(relative: str) -> bool:
 
 
 def load_files(ctx: ScanContext) -> None:
-    ctx.files = list(walk_files(ctx.root, ctx.include_dependencies))
+    ctx.files = sorted(walk_files(ctx.root, ctx.include_dependencies))
     for path in ctx.files:
         if path.suffix.lower() not in TEXT_SUFFIXES and path.name not in {
             "Podfile",
@@ -652,16 +682,25 @@ def record_config_dict(ctx: ScanContext, value: Dict[str, Any], path: Path) -> N
 def record_privacy_manifest(ctx: ScanContext, value: Dict[str, Any], path: Path) -> None:
     entries = value.get("NSPrivacyAccessedAPITypes", [])
     if not isinstance(entries, list):
-        return
-    for entry in entries:
-        if not isinstance(entry, dict):
+        entries = [None]
+    for index, entry in enumerate(entries):
+        category = entry.get("NSPrivacyAccessedAPIType") if isinstance(entry, dict) else None
+        reasons = entry.get("NSPrivacyAccessedAPITypeReasons") if isinstance(entry, dict) else None
+        if not (isinstance(category, str) and category.strip() and isinstance(reasons, list)
+                and reasons and all(isinstance(code, str) and code.strip() for code in reasons)):
+            ctx.add_finding(Finding(
+                "ASR-PRIVACY-REASONS", "warning", "Incomplete Required Reason API declaration",
+                "Privacy manifest submission requirement", "official",
+                [Evidence(ctx.rel(path), None, f"Check NSPrivacyAccessedAPITypes[{index}]")],
+                "A declaration needs a category and a nonempty array of reason codes.",
+                "Identify the actual use and select approved reasons for that category.",
+                "Inspect the built manifest for each affected target and compare with "
+                "https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api",
+            ))
             continue
-        category = entry.get("NSPrivacyAccessedAPIType")
-        if isinstance(category, str):
-            reasons = entry.get("NSPrivacyAccessedAPITypeReasons", [])
-            ctx.privacy_categories[category].append(
-                Evidence(ctx.rel(path), None, f"Privacy manifest category present: {category}")
-            )
+        ctx.privacy_categories[category].append(
+            Evidence(ctx.rel(path), None, f"Privacy manifest category at index {index}")
+        )
 
 
 def collect_expo_config(ctx: ScanContext) -> None:
@@ -686,26 +725,18 @@ def collect_expo_config(ctx: ScanContext) -> None:
                     )
         privacy = ios.get("privacyManifests", {})
         if isinstance(privacy, dict):
-            entries = privacy.get("NSPrivacyAccessedAPITypes", [])
-            if isinstance(entries, list):
-                for entry in entries:
-                    if not isinstance(entry, dict):
-                        continue
-                    category = entry.get("NSPrivacyAccessedAPIType")
-                    if isinstance(category, str):
-                        ctx.privacy_categories[category].append(
-                            Evidence(ctx.rel(path), None, f"expo.ios.privacyManifests: {category}")
-                        )
+            record_privacy_manifest(ctx, privacy, path)
 
 
 PROTECTED_APIS: Dict[str, Tuple[Sequence[str], str, str]] = {
     "NSCameraUsageDescription": (
-        (r"requestAccess\s*\(\s*for\s*:\s*\.video", r"sourceType\s*=\s*\.camera", r"VNDocumentCameraViewController"),
+        (r"requestAccess\s*\(\s*for\s*:\s*\.video", r"sourceType\s*=\s*\.camera", r"VNDocumentCameraViewController",
+         r"\brequestCameraPermissionsAsync\s*\(", r"\buseCameraPermissions\s*\("),
         "Camera",
         "5.1.1(ii)",
     ),
     "NSMicrophoneUsageDescription": (
-        (r"AVAudioRecorder", r"requestRecordPermission", r"SFSpeechAudioBufferRecognitionRequest"),
+        (r"\brequestMicrophonePermissionsAsync\s*\(", r"AVAudioRecorder", r"requestRecordPermission", r"SFSpeechAudioBufferRecognitionRequest"),
         "Microphone",
         "5.1.1(ii)",
     ),
@@ -790,45 +821,49 @@ CROSS_PLATFORM_PERMISSION_PACKAGES: Dict[str, Tuple[str, Sequence[str]]] = {
 }
 
 
-def scan_protected_apis(ctx: ScanContext) -> None:
+def scan_protected_apis(ctx: ScanContext, archive: ArchiveEvidence) -> None:
     source_files = [item for item in ctx.text_files if item.path.suffix.lower() in SOURCE_SUFFIXES]
     for key, (patterns, label, guideline) in PROTECTED_APIS.items():
         matches = first_matches(source_files, patterns)
         if not matches:
             continue
-        if key not in ctx.config_values:
-            ctx.add_finding(
-                Finding(
-                    f"ASR-PERM-{stable_suffix(key)}",
-                    "blocker",
-                    f"{label} API lacks {key}",
-                    guideline,
-                    "official",
-                    matches,
-                    f"Protected {label.lower()} access was found, but the matching purpose string was not found in parsed plist, build-setting, or Expo configuration sources.",
-                    f"Add a specific {key} at the authored configuration source. Describe the feature and why the data is needed.",
-                    "Inspect the merged Info.plist in the release archive, then trigger the permission on a clean install.",
-                )
+        # Authored configuration can be generated, stale or for another target.
+        # Keep each built plist separate and never infer target membership from a regex.
+        values = ctx.config_values.get(key, [])
+        if archive.bundles:
+            values = [(bundle["values"].get(key), Evidence("archive:" + bundle["path"], None,
+                       f"Check {key} in {bundle['kind']}")) for bundle in archive.bundles]
+        missing = [ev for value, ev in values if not isinstance(value, str) or not value.strip()]
+        if not values or len(missing) == len(values):
+            scope = "readable archive plists" if archive.bundles else "parsed source configuration"
+            ctx.add_finding(Finding(
+                f"ASR-PERM-{stable_suffix(key)}", "warning",
+                f"Verify {label.lower()} access and {key}", guideline, "official",
+                matches + missing,
+                f"A {label.lower()} API pattern matched but {scope} did not show a usable {key}. "
+                "A source match alone cannot establish release reachability.",
+                f"If the release requests access, set {key} in the owning target's configuration.",
+                "Map the call to its target, inspect the merged release plist and exercise the feature on a clean install.",
+            ))
+        elif missing or (not archive.bundles and len(ctx.targets) > 1):
+            ctx.add_manual(
+                f"ASR-MANUAL-PERM-{stable_suffix(key)}", f"Map {key} to the calling target",
+                "A declaration in one target cannot establish coverage for another.",
+                "Confirm which target calls the API and inspect its merged Info.plist. "
+                + " ".join(ev.path for ev in missing[:12]),
             )
-        else:
-            for value, evidence in ctx.config_values[key]:
-                if isinstance(value, str) and vague_purpose_string(value):
-                    ctx.add_finding(
-                        Finding(
-                            f"ASR-PERM-QUALITY-{stable_suffix(key)}",
-                            "warning",
-                            f"{key} is vague",
-                            guideline,
-                            "official",
-                            [evidence],
-                            "The purpose string does not clearly identify a feature-specific reason for access.",
-                            "Rewrite the string to name the feature, the data, and the user benefit.",
-                            "Trigger the permission on a clean install in every supported localization.",
-                        )
-                    )
+        for value, evidence in values:
+            if isinstance(value, str) and value.strip() and vague_purpose_string(value):
+                ctx.add_finding(Finding(
+                    f"ASR-PERM-QUALITY-{stable_suffix(key)}", "warning",
+                    f"Review the wording of {key}", guideline, "inference", [evidence],
+                    "The purpose string appears generic. Check the actual localized prompt.",
+                    "Name the feature, the data and the benefit to the user.",
+                    "Trigger the permission on a clean install in each supported localization.",
+                ))
 
 
-def scan_cross_platform_permissions(ctx: ScanContext) -> None:
+def scan_cross_platform_permissions(ctx: ScanContext, archive: ArchiveEvidence) -> None:
     manifests = [
         item
         for item in ctx.text_files
@@ -836,7 +871,15 @@ def scan_cross_platform_permissions(ctx: ScanContext) -> None:
     ]
     for key, (label, patterns) in CROSS_PLATFORM_PERMISSION_PACKAGES.items():
         matches = first_matches(manifests, patterns, limit=8)
-        if not matches or key in ctx.config_values:
+        if not matches:
+            continue
+        if archive.bundles:
+            if any(isinstance(b["values"].get(key), str) and b["values"][key].strip()
+                   for b in archive.bundles):
+                continue
+        elif key in ctx.config_values:
+            continue
+        if any(f.id == f"ASR-PERM-{stable_suffix(key)}" for f in ctx.findings):
             continue
         ctx.add_finding(
             Finding(
@@ -846,7 +889,7 @@ def scan_cross_platform_permissions(ctx: ScanContext) -> None:
                 "5.1.1(ii)",
                 "official",
                 matches,
-                f"A dependency capable of requesting {label} access is installed, but {key} was not found in parsed authored or native configuration. Installed packages can be unused or configured by a plugin, so this is not a confirmed invocation.",
+                f"A dependency capable of requesting {label} access is installed, but {key} was not found in the selected configuration. Installed packages can be unused or configured by a plugin, so this is not a confirmed invocation.",
                 f"Confirm whether the release build invokes {label} access. If it does, add a feature-specific {key} at the authored configuration source.",
                 "Inspect the resolved native configuration or archive and trigger the feature on a clean install.",
             )
@@ -859,10 +902,9 @@ def stable_suffix(value: str) -> str:
 
 
 def vague_purpose_string(value: str) -> bool:
-    words = re.findall(r"[A-Za-z0-9]+", value)
     lowered = value.lower()
     generic = any(phrase in lowered for phrase in ("access needed", "requires access", "need access"))
-    return len(words) < 7 or generic
+    return generic or lowered.strip(" .") in {"required", "permission", "access", "needed", "todo"}
 
 
 def scan_privacy_manifests(ctx: ScanContext) -> None:
@@ -875,21 +917,21 @@ def scan_privacy_manifests(ctx: ScanContext) -> None:
             ctx.add_finding(
                 Finding(
                     f"ASR-PRIVACY-{stable_suffix(category)}",
-                    "blocker",
-                    f"Required Reason API declaration missing for {label}",
+                    "warning",
+                    f"Verify Required Reason API declaration for {label}",
                     "Privacy manifest submission requirement",
                     "official",
                     matches,
-                    f"The scanner found {label} API use but no parsed privacy manifest declared {category}.",
+                    f"A {label} pattern matched without a complete declaration for {category}. Confirm shipping use and generated manifests.",
                     "Add the category with an Apple-approved reason that accurately matches the use. Configure every executable target that contains the API.",
                     "Validate each built app and extension bundle, then upload through App Store Connect validation.",
                 )
             )
-    if len(ctx.targets) > 1 and ctx.privacy_categories:
+    if ctx.privacy_categories:
         ctx.add_manual(
             "ASR-MANUAL-TARGET-MANIFEST",
             "Verify privacy manifest target membership",
-            "Static category discovery does not prove that each declaration is copied into the executable bundle that uses the API.",
+            "A nonempty reason list does not prove code eligibility, actual use or target membership.",
             "Inspect the release archive for a privacy manifest in each relevant app and extension bundle.",
         )
 
@@ -1316,16 +1358,17 @@ def run_scan(ctx: ScanContext) -> Dict[str, Any]:
     load_files(ctx)
     discover_project(ctx)
     collect_configuration(ctx)
-    scan_protected_apis(ctx)
-    scan_cross_platform_permissions(ctx)
+    archive_data = read_archive(ctx.archive)
+    scan_protected_apis(ctx, archive_data)
+    scan_cross_platform_permissions(ctx, archive_data)
     scan_privacy_manifests(ctx)
     scan_completeness(ctx)
     scan_technical_patterns(ctx)
     scan_feature_heuristics(ctx)
+    scan_metadata_lengths(ctx)
     scan_metadata_pricing(ctx)
     if not ctx.metadata_inputs:
         ctx.limitations.append("No typed App Store metadata input was scanned. Supplied free-form copy and live store fields still require manual review; zero scanned files does not establish metadata coverage.")
-    archive_data = read_archive(ctx.archive)
     scan_archive(ctx, archive_data)
     platform_review = collect_platform_review(ctx, archive_data)
     for item in platform_review.pop("findings"):
