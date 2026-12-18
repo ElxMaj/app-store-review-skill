@@ -1,9 +1,12 @@
 import argparse
+import contextlib
+import io
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 SCRIPT_DIR = Path(__file__).resolve().parents[1]
@@ -98,6 +101,22 @@ class VisualReportTests(unittest.TestCase):
             destination = source.with_suffix(".html")
             self.assertTrue(destination.is_file())
             self.assertIn("Purpose string needs review", destination.read_text(encoding="utf-8"))
+
+    def test_json_collection_does_not_render_or_save_drafts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            project = Path(temporary)
+            report = run_scan(ScanContext(project, False, [], None))
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output), patch("app_store_review_scan.render_markdown") as md, \
+                    patch("app_store_review_scan.render_report_html") as html:
+                write_outputs(report, argparse.Namespace(output_dir=None, format="json"))
+            self.assertEqual(json.loads(output.getvalue()), report)
+            md.assert_not_called()
+            html.assert_not_called()
+            self.assertEqual(list(project.iterdir()), [])
+            directory = project / "reports"
+            write_outputs(report, argparse.Namespace(output_dir=str(directory), format="both"))
+            self.assertEqual({path.suffix for path in directory.iterdir()}, {".json", ".md"})
 
     def test_scanner_all_format_writes_markdown_json_and_html(self):
         with tempfile.TemporaryDirectory() as temporary:

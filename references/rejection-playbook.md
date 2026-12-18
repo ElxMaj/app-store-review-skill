@@ -253,19 +253,15 @@ Omit claims of independent development or absence of shared code or assets
 without evidence. A private repository or first submission cannot establish
 lineage. Attribute developer statements in the analysis.
 
-For metadata edits, give a single concise draft matching the actual stage.
-Name the exact cited field and phrase, without guessing locale names.
-
-- Still uncorrected: “We will review every live subtitle localization, remove
-  ‘[cited phrase]’ and equivalent price claims only where they appear, and
-  verify the fallback product page before resubmitting.”
-- Saved and verified: “We removed ‘[cited phrase]’ from the affected subtitle.
-  Please re-review the updated metadata.”
-
-State the send condition outside the message. Keep unaffected localizations
-unchanged. Moving a claim to the description is optional and depends on its
-accuracy, relevance and context. Omit unknown build, locale and attachment
-details. Never generalize a verified edit to all fields or storefronts.
+For metadata edits, return **one** draft. Use the cited phrase, field and
+instruction. If the record contains only the rejection, acknowledge it in the
+present tense. For example, “Thank you for identifying ‘[cited phrase]’ in the
+subtitle. We understand that the subtitle must omit pricing references. The
+correction applies to the affected localizations.” Describe the proposed edits
+and verification steps in the analysis. Request re-review only after the record
+confirms the saved change. Keep unaffected localizations unchanged. Moving a
+claim to the description is optional and depends on accuracy and relevance.
+Omit unknown build, locale and attachment details.
 
 Read the reply alone before returning it. For each past-tense change, feature,
 ownership claim, number and attachment, locate its support in the case record.
