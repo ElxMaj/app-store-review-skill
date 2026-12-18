@@ -229,7 +229,7 @@ Product page: <GRADE>
    Evidence: <location>
    Why it matters: <specific 4.2, 4.3, completeness, or reviewer-legibility reason>
    Effort: <S | M | L>
-   Verify: <observable outcome>
+   Verify: <starting state, action and expected visible result>
 
 ## Unverified surfaces
 <one UNVERIFIED row per missing artifact, the conclusion it limits and how to verify it>
@@ -237,6 +237,6 @@ Product page: <GRADE>
 
 Separate missing archive access, binary asset matching, device accessibility tests and competitor research. A developer statement or screenshot cannot settle all four.
 
-For each intervention choose one effort estimate based on its smallest testable scope. Use S for a local edit, M for a change across a flow, or L for a new capability. State any dependency separately.
+For each intervention choose one effort estimate based on its smallest testable scope. Use S for a local edit, M for a change across a flow, or L for a new capability. State any dependency separately. Split multi-part recommendations into the smallest change that can be verified independently.
 
 If product distinction is `HIGH RISK`, lead with the product change required. Do not bury it beneath icon, color, copy, or animation suggestions.

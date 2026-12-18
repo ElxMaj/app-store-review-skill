@@ -390,7 +390,7 @@ main { min-width: 0; padding-bottom: 100px; counter-reset: report-section; }
       <div class="finding-body">
         <div class="evidence">
           <p class="evidence-title">Evidence</p>
-          <ul class="evidence-list"><li><span class="evidence-path mono">src/features/scan/LabelScanner.tsx:42</span><span class="evidence-excerpt">const permission = await Camera.requestCameraPermissionsAsync()</span></li><li><span class="evidence-path mono">app.json:18</span><span class="evidence-excerpt">ios.infoPlist does not include NSCameraUsageDescription</span></li><li><span class="evidence-path mono">Payload/ParcelTrack.app/Info.plist</span><span class="evidence-excerpt">Confirmed missing NSCameraUsageDescription in the candidate app bundle. The Scan label action reaches the permission request.</span></li></ul>
+          <ul class="evidence-list"><li><span class="evidence-path mono">src/features/scan/LabelScanner.tsx:42</span><span class="evidence-excerpt">The label scanner requests camera access.</span></li><li><span class="evidence-path mono">app.json:18</span><span class="evidence-excerpt">ios.infoPlist does not include NSCameraUsageDescription</span></li><li><span class="evidence-path mono">Payload/ParcelTrack.app/Info.plist</span><span class="evidence-excerpt">Confirmed missing NSCameraUsageDescription in the candidate app bundle. The Scan label action reaches the permission request.</span></li></ul>
         </div>
         <div class="details">
           <div class="detail"><p class="detail-label">Why it matters</p><p>The release flow requests access to a protected resource without a specific explanation of why the app needs it.</p></div>
@@ -415,7 +415,7 @@ main { min-width: 0; padding-bottom: 100px; counter-reset: report-section; }
       <div class="finding-body">
         <div class="evidence">
           <p class="evidence-title">Evidence</p>
-          <ul class="evidence-list"><li><span class="evidence-path mono">ios/ParcelTrackWidget/TimelineProvider.swift:31</span><span class="evidence-excerpt">UserDefaults(suiteName: appGroupIdentifier)</span></li><li><span class="evidence-path mono">ios/ParcelTrackWidget</span><span class="evidence-excerpt">No PrivacyInfo.xcprivacy was found in the extension source folder.</span></li></ul>
+          <ul class="evidence-list"><li><span class="evidence-path mono">ios/ParcelTrackWidget/TimelineProvider.swift:31</span><span class="evidence-excerpt">Widget storage uses a shared UserDefaults suite.</span></li><li><span class="evidence-path mono">ios/ParcelTrackWidget</span><span class="evidence-excerpt">No PrivacyInfo.xcprivacy was found in the extension source folder.</span></li></ul>
         </div>
         <div class="details">
           <div class="detail"><p class="detail-label">Why it matters</p><p>Privacy manifests are target-sensitive. The app target manifest does not prove that the extension ships the required declaration.</p></div>
@@ -440,7 +440,7 @@ main { min-width: 0; padding-bottom: 100px; counter-reset: report-section; }
       <div class="finding-body">
         <div class="evidence">
           <p class="evidence-title">Evidence</p>
-          <ul class="evidence-list"><li><span class="evidence-path mono">src/screens/HomeScreen.tsx:88</span><span class="evidence-excerpt">&lt;Text&gt;No items yet&lt;/Text&gt;</span></li><li><span class="evidence-path mono">src/screens/WatchlistScreen.tsx:64</span><span class="evidence-excerpt">&lt;Text&gt;No items yet&lt;/Text&gt;</span></li></ul>
+          <ul class="evidence-list"><li><span class="evidence-path mono">src/screens/HomeScreen.tsx:88</span><span class="evidence-excerpt">Empty state uses the generic message “No items yet”.</span></li><li><span class="evidence-path mono">src/screens/WatchlistScreen.tsx:64</span><span class="evidence-excerpt">Empty state uses the generic message “No items yet”.</span></li></ul>
         </div>
         <div class="details">
           <div class="detail"><p class="detail-label">Why it matters</p><p>Two high-traffic screens use the same placeholder copy and provide no next action, which makes the product feel generic during first review.</p></div>

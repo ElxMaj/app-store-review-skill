@@ -31,7 +31,7 @@ Inspect:
 - `PrivacyInfo.xcprivacy` membership and contents
 - dependency privacy manifests where the built products are available
 
-Use `xcodebuild -showBuildSettings` when Xcode is available and the project can be resolved safely. Static parsing of `project.pbxproj` cannot reproduce every inherited or conditional build setting.
+Prefer existing Release build logs or supplied `xcodebuild -showBuildSettings` output. Static parsing of `project.pbxproj` cannot reproduce every inherited or conditional build setting.
 
 ## Expo
 
@@ -49,7 +49,7 @@ Inspect authored configuration:
 
 If `ios/` exists, inspect the generated Xcode project too. If it does not exist, label native-target, target-membership, merged-plist, and archive checks `MANUAL CHECK`.
 
-When command execution is appropriate, `npx expo config --type public --json` can expose resolved public configuration. It still does not replace an archive inspection.
+Use `project.bundle_identifiers` to cite the authored ID and configuration key for each proposed app or extension. Compare with the corresponding archive path and `CFBundleIdentifier` when available. Resolve mismatches against the intended build profile before assigning a finding. A plugin option cannot prove a native target exists. When static values are unresolved, request sanitized resolved configuration from CI. Do not execute dynamic config or plugins.
 
 ## React Native
 

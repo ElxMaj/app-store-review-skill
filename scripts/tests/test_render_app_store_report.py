@@ -65,6 +65,18 @@ class VisualReportTests(unittest.TestCase):
         self.assertNotIn('src="http', output)
         self.assertNotIn('href="http', output)
 
+    def test_renderer_preserves_locations_and_omits_raw_source_text(self):
+        report = sample_report()
+        report["findings"][0]["evidence"] = [
+            {"path": "Config.swift", "line": 31, "excerpt": "sensitive_value_1"},
+            {"path": "Info.plist", "signal": "Missing <purpose>", "excerpt": "sensitive_value_2"},
+            "sensitive_value_3",
+        ]
+        output = render_report_html(report)
+        self.assertIn("Config.swift:31", output)
+        self.assertIn("Missing &lt;purpose&gt;", output)
+        self.assertNotIn("sensitive_value_", output)
+
     def test_renderer_avoids_generic_dashboard_chrome(self):
         output = render_report_html(sample_report())
 

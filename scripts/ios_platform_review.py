@@ -337,7 +337,7 @@ def collect_platform_review(ctx: Any, archive: ArchiveEvidence) -> Dict[str, Any
                     row["assessment"] += " " + missing + "."
                     blocker("ASR-IOS27-LAUNCH-SCREEN", "iOS 27 archive has no launch-screen declaration",
                             signal(path, missing),
-                            "An app linked against SDK 27 or later needs a launch-screen declaration for upload.",
+                            "The inspected app plist lacks a required declaration for SDK 27+ uploads. For a metadata-only sample, confirm this in the release archive before applying the blocker to that build. This check cannot predict a launch failure.",
                             "Configure a launch screen in the authored configuration and check its resources in the rebuilt app.",
                             LAUNCH_SCREEN_URL)
                 row["assessment"] += (" Separately verify static or dynamic scene configuration, cold launch and "
@@ -351,7 +351,7 @@ def collect_platform_review(ctx: Any, archive: ArchiveEvidence) -> Dict[str, Any
                    "Test the exact candidate on iOS/iPadOS 27, supported older OSes, AI-capable and other supported hardware, accessibility settings, and release-specific failure states; track 27.1 Duo and 27.2 beta separately.")
     ctx.add_manual("ASR-MANUAL-IOS27-ADAPTIVITY", "Verify scenes, iPad, Mirroring, and iPhone Duo layouts",
                    "SDK 27 scene-lifecycle requirements and resizable windows need a built app. Main-screen, orientation, or device-idiom signals cannot prove a layout failure.",
-                   "Check scene lifecycle, launch/restoration, live resizing, keyboard, focus, safe areas, and view-sized layout. Use Xcode 27.1 Device Hub for Duo fold/unfold and poses; record simulator versus hardware evidence.")
+                   "Check scene creation and restoration. Resize mid-task, background the app and return. Confirm draft content, focus, scroll position and selection survive. Check keyboard, safe areas and view-sized layout. Use Xcode 27.1 Device Hub for Duo fold/unfold and poses; record simulator versus hardware evidence.")
     ctx.add_manual("ASR-MANUAL-IOS27-DESIGN", "Review design and accessibility on the candidate OS",
                    "Static code cannot establish readable materials, responsive navigation, icon rendering, or assistive-technology behavior.",
                    "Inspect refreshed system materials, typography, tab/navigation bars, branded content, icon appearances, VoiceOver, Dynamic Type, Increase Contrast, Reduce Transparency, and Reduce Motion on the built app.")

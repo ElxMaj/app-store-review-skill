@@ -39,7 +39,7 @@ Record what is available. Mark consequential gaps without filling them in:
 - current binary, metadata, review notes, and demo access status
 - whether the issue is reproducible
 
-Do not infer the rejected build from the current branch when they differ.
+Use only the supplied case record for the facts of this rejection. Omit third-party success stories and forum comparisons unless the user asks for them. Do not infer the rejected build from the current branch.
 
 ## 2. Map the rejection
 
@@ -235,7 +235,7 @@ For a product distinction issue, an honest reply before any changes might read a
 > workflow before resubmitting. Is there another part of the experience you
 > would like us to address?
 >
-> Supporting materials we can provide on request
+> Proposed supporting materials for re-review
 > - An annotated screenshot identifying [relevant control]
 > - A recording from [starting point] to [observable result]
 
@@ -246,9 +246,11 @@ independent development, or absence of shared code or assets. An author's accoun
 of how they built the app belongs in the analysis with attribution. A private
 repository or first submission cannot establish lineage.
 
-For metadata edits, keep the send condition outside the draft. Before verification
-use present intent, for example “We will remove the cited price reference from the
-subtitle.” After the edit is saved and checked, a suitable reply is:
+For metadata edits, name the exact cited field and phrase, and specify which
+localizations need the change without guessing their names. Keep the send
+condition outside the draft. Before verification use present intent, for example
+“We will remove ‘[cited phrase]’ from the subtitle and check each localization
+for equivalent price references.” After the edit is saved and checked, a suitable reply is:
 
 > Thank you for the review under Guideline 2.3.7. We removed the cited price
 > reference from the subtitle. Please re-review the updated metadata.
