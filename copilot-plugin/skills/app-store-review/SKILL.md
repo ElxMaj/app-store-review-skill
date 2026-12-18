@@ -42,28 +42,19 @@ Exclude standalone SwiftUI implementation and debugging requests.
 
 Confirm app-project evidence at the supplied root. For a message, description, screenshots or metadata alone, review those materials directly. Never scan an unrelated directory or the skill installation.
 
-Set `SKILL_ROOT` to the trusted installation containing this SKILL.md. Run the [scanner](scripts/app_store_review_scan.py) with absolute paths. Keep its [archive reader](scripts/ios_platform_review.py) alongside it. For a single Markdown or chat response use `--format json` without `--output-dir`.
+Set `SKILL_ROOT` to the trusted installation containing this SKILL.md and `PROJECT` to the absolute app root. Run the [scanner](scripts/app_store_review_scan.py) in place with its [archive reader](scripts/ios_platform_review.py). Collect JSON on stdout without creating draft reports.
 
 ```bash
-python3 "$SKILL_ROOT"/scripts/app_store_review_scan.py <project-path> --format all --output-dir <report-directory>
+python3 -B "$SKILL_ROOT/scripts/app_store_review_scan.py" "$PROJECT" --format json
 ```
 
-Optional inputs:
+Append relevant inputs to that command. Use absolute paths.
 
-```bash
-# Compare exact asset reuse with sibling or previously rejected projects.
-python3 "$SKILL_ROOT"/scripts/app_store_review_scan.py <project-path> \
-  --compare-root <other-project> --format all --output-dir <report-directory>
-
-# Inspect an IPA, ZIP, or .xcarchive for build metadata and bundled files.
-python3 "$SKILL_ROOT"/scripts/app_store_review_scan.py <project-path> \
-  --archive <archive-path> --format all --output-dir <report-directory>
-
-# Inspect typed metadata files and Fastlane metadata roots.
-python3 "$SKILL_ROOT"/scripts/app_store_review_scan.py <project-path> \
-  --metadata subtitle:en-US=<subtitle-path> --metadata-root <fastlane-metadata-root> \
-  --format all --output-dir <report-directory>
-```
+| Input | Option |
+|---|---|
+| Supplied IPA, ZIP or xcarchive | `--archive "$ARCHIVE"` |
+| Sibling app or rejected project for asset comparison | `--compare-root "$OTHER_PROJECT"` |
+| Typed metadata or Fastlane root | `--metadata "subtitle:en-US=$SUBTITLE_FILE"` or `--metadata-root "$METADATA_ROOT"` |
 
 Check each scanner signal against the smallest relevant source range. Cite the location and normalized observation. Omit surrounding text.
 
@@ -98,7 +89,7 @@ Start every Mode A deliverable with this exact line before any configuration fin
 Mode A: Pre-submission audit
 ```
 
-Select checks from the feature table. Review untyped copy even when the scanner found zero typed files. Treat `not_detected` as inconclusive.
+Select checks from the feature table. Review untyped copy even when the scanner found zero typed files. Preserve `not_detected` when eligibility or actual use is uncertain.
 
 Open with one verdict:
 
@@ -106,14 +97,14 @@ Open with one verdict:
 - `NEEDS REVIEW`: warnings or essential manual checks remain.
 - `NOT READY`: one or more confirmed blockers exist.
 
-Follow the [report contract](references/report-contract.md) for section order, finding fields, JSON and reviewer paths. Preserve scanner IDs. Base the final JSON on the full scan when available, retaining `platform_review`, bundle comparisons and the dated `release_watchlist`. Reconcile evidence, counts, verdict and grouped fixes across formats.
+Follow the [report contract](references/report-contract.md) for section order, finding fields, JSON and reviewer paths. Preserve scanner IDs. Base the final JSON on the full scan when available, retaining `platform_review`, bundle comparisons and the dated `release_watchlist`. Write only one final file per requested format. Check that evidence, counts, verdict and grouped fixes agree. Keep scratch work and tool files outside both the app and the handoff directory.
 
 ### When a visual report is requested
 
-Use the [renderer](scripts/render_app_store_report.py) and [visual guide](references/visual-report-design.md) to produce self-contained HTML from reviewed JSON only.
+Set `FINAL_JSON` and `FINAL_HTML` to the requested output paths. Use the [renderer](scripts/render_app_store_report.py) and [visual guide](references/visual-report-design.md) to produce self-contained HTML from reviewed JSON only.
 
 ```bash
-python3 "$SKILL_ROOT"/scripts/render_app_store_report.py <final-report.json> --output <report.html>
+python3 -B "$SKILL_ROOT/scripts/render_app_store_report.py" "$FINAL_JSON" --output "$FINAL_HTML"
 ```
 
 Check wrapping at 390 and 1440 px, keyboard order, contrast, light/dark mode and print. Mark unreviewed output preliminary. End the Markdown handoff with this block.
@@ -137,7 +128,7 @@ Apple's message (verbatim):
 Response classification: <FIX | CLARIFY | APPEAL | REQUEST INTERPRETATION>
 ```
 
-Choose one classification. Put alternatives under `Contingencies`. For a pending fix, acknowledge the gap. Include a concrete evidence list in product replies, distinguishing available material from proposed attachments. For metadata, change only affected fields and locales. Identify the rejected build when supplied. Keep proposals, anecdotes and unverified provenance out of the sendable reply. Never recommend evasion.
+Choose one classification. Put alternatives under `Contingencies`. For a pending fix, acknowledge the gap. In product replies, itemize supporting evidence in bullets and label any proposed attachments. For metadata, change only affected fields and locales. Identify the rejected build when supplied. Keep speculative features, anecdotes and unverified provenance out of the sendable reply. Never recommend evasion.
 
 ## Mode C: Human-craft audit
 

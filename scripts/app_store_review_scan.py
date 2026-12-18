@@ -26,7 +26,7 @@ from render_app_store_report import render_report_html
 from ios_platform_review import ArchiveEvidence, collect_platform_review, read_archive
 
 
-VERSION = "2.1.5"
+VERSION = "2.1.6"
 POLICY_VERIFIED_AT = "2026-10-09"
 
 DEFAULT_IGNORED_DIRS = {
@@ -1566,27 +1566,24 @@ def render_markdown_finding(item: Dict[str, Any]) -> List[str]:
 
 
 def write_outputs(report: Dict[str, Any], args: argparse.Namespace) -> None:
-    markdown = render_markdown(report)
-    json_text = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
-    html_text = render_report_html(report)
-    if args.output_dir:
-        output_dir = Path(args.output_dir).expanduser().resolve()
-        output_dir.mkdir(parents=True, exist_ok=True)
-        if args.format in {"markdown", "both", "all"}:
-            (output_dir / "app-store-review-report.md").write_text(markdown, encoding="utf-8")
-        if args.format in {"json", "both", "all"}:
-            (output_dir / "app-store-review-report.json").write_text(json_text, encoding="utf-8")
-        if args.format in {"html", "all"}:
-            (output_dir / "app-store-review-report.html").write_text(html_text, encoding="utf-8")
+    formats = {
+        "markdown": ("md", render_markdown),
+        "json": ("json", lambda data: json.dumps(data, indent=2, ensure_ascii=False) + "\n"),
+        "html": ("html", render_report_html),
+    }
+    if not args.output_dir:
+        if args.format not in formats:
+            raise ValueError(f"--format {args.format} requires --output-dir")
+        _, render = formats[args.format]
+        sys.stdout.write(render(report))
         return
-    if args.format == "markdown":
-        sys.stdout.write(markdown)
-    elif args.format == "json":
-        sys.stdout.write(json_text)
-    elif args.format == "html":
-        sys.stdout.write(html_text)
-    else:
-        raise ValueError(f"--format {args.format} requires --output-dir")
+
+    output_dir = Path(args.output_dir).expanduser().resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    selected = {"both": ("markdown", "json"), "all": tuple(formats)}.get(args.format, (args.format,))
+    for name in selected:
+        suffix, render = formats[name]
+        (output_dir / f"app-store-review-report.{suffix}").write_text(render(report), encoding="utf-8")
 
 
 def build_parser() -> argparse.ArgumentParser:
