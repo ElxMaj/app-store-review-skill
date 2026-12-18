@@ -25,6 +25,13 @@ The scanner accepts an IPA, ZIP, or `.xcarchive` directory. It reads bounded pli
 
 `platform_review.verification_status = bundled_reference` means the scanner used this dated snapshot. It did not perform live policy verification. `runtime_test_status = not_run` means exactly that. Technology `manual` means a source signal exists; `not_detected` does not prove the feature is absent or inapplicable. Resolve applicability using product evidence, native bridges, dependencies, and the submitted build.
 
+For a feature-adoption question, give the decision first and identify the rule
+that would apply **if** the feature were used. Include a short product assessment
+even for a metadata-only package. Trace the described first action, interruption,
+resumption, result and return visit. Give separate findings for observed utility
+and competitive distinction. Use `UNVERIFIED` where no comparison exists and
+specify exactly what to compare. Do not defer the whole assessment to a later audit.
+
 Do not require optional adoption of Siri, Foundation Models, Core AI, widgets, glass effects, subscription bundles, or a foldable-specific feature. Require compliance only when the published rule applies. Assess quality through observable behavior. Use the existing severity and evidence-confidence contracts.
 
 ## 2. Submission gates and migration

@@ -190,6 +190,9 @@ main { min-width: 0; padding-bottom: 100px; counter-reset: report-section; }
 .section-kicker { margin: 0 0 7px; color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; }
 .section-kicker::before { content: counter(report-section, decimal-leading-zero) " / "; }
 .section h2 { margin: 0; font-size: clamp(27px, 3.5vw, 36px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.08; }
+.technology-disclosure { margin-top: 16px; overflow-wrap: anywhere; }
+.technology-disclosure summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+.technology-disclosure code { font-size: 0.9em; }
 .section-intro { max-width: 660px; margin: 13px 0 0; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
 
 .scope-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
@@ -490,7 +493,7 @@ def render_platform_review(report: Mapping[str, Any]) -> str:
     additional = ""
     if undetected:
         additional = ('<details class="technology-disclosure"><summary>Other technology checks (' + str(len(undetected)) + ')</summary>'
-                      '<p>No source signal was detected for these areas. This does not establish absence or non-applicability.</p>'
+                      '<p>These entries have status <code>not_detected</code>. No source signal was detected for these areas. This does not establish absence or non-applicability.</p>'
                       '<ul class="limitations">' + "".join(f"<li>{title}</li>" for title in undetected) + '</ul></details>'
                       '<div class="print-only"><h3>Other technology checks — not detected</h3>'
                       '<p>No source signal was detected; absence or non-applicability is unverified.</p>'
@@ -507,14 +510,24 @@ def render_platform_review(report: Mapping[str, Any]) -> str:
             f'<p>{escape(item.get("verification"))}</p><p class="mono">{escape(item.get("source"))}</p></div></article>'
         )
     watchlist = ('<h3>Release channels and future dates</h3><div class="manual-grid">' + "".join(watch_rows) + '</div>') if watch_rows else ""
-    runtime = str(platform.get("runtime_test_status", "not_run")).replace("_", " ")
-    verification = str(platform.get("verification_status", "unverified")).replace("_", " ")
+    runtime = str(platform.get("runtime_test_status", "not_run"))
+    verification = str(platform.get("verification_status", "unverified"))
+    status_fields = "".join(
+        f'<li><code>platform_review.{key}</code> = <code>{escape(value)}</code></li>'
+        for key, value in (("runtime_test_status", runtime), ("verification_status", verification))
+        if key in platform
+    )
+    status_details = (
+        '<details class="technology-disclosure"><summary>Compare with JSON</summary>'
+        f'<ul class="limitations">{status_fields}</ul></details>'
+    ) if status_fields else ""
     return f"""
     <section class="section" id="platform-review">
       <div class="section-heading">
         <p class="section-kicker">Platform readiness</p>
         <h2>{escape(platform.get("target_os"), "iOS platform review")}</h2>
-        <p class="section-intro">Runtime tests: {escape(runtime)}. Reference checked: {escape(platform.get("reference_verified_at"))} ({escape(verification)}). Technology signals guide review; optional adoption is not a submission requirement.</p>
+        <p class="section-intro">Runtime tests: {escape(runtime.replace("_", " "))}. Reference checked: {escape(platform.get("reference_verified_at"))} ({escape(verification.replace("_", " "))}). Optional feature adoption is not a submission requirement.</p>
+        {status_details}
       </div>
       <div class="manual-grid">{''.join(build_rows) or '<p class="empty-state">No resolved build metadata supplied.</p>'}</div>
       <div class="manual-grid">{''.join(technology_rows)}</div>

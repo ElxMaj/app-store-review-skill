@@ -25,7 +25,7 @@ MANIFESTS = (
     ROOT / ".tessl-plugin" / "plugin.json",
     ROOT / "copilot-plugin" / ".github" / "plugin" / "plugin.json",
 )
-EXPECTED_VERSION = "2.1.4"
+EXPECTED_VERSION = "2.1.5"
 
 
 class PackageConsistencyTests(unittest.TestCase):
@@ -249,18 +249,13 @@ class PackageConsistencyTests(unittest.TestCase):
                 archive.read(f"{PACKAGE_ROOT}/agents/openai.yaml"),
             )
 
-    def test_copilot_body_loader_and_resource_appendix_are_intentional(self):
+    def test_copilot_matches_canonical_skill_and_every_resource_is_linked_once(self):
         root_skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         copilot_skill = (COPILOT_SKILL / "SKILL.md").read_text(encoding="utf-8")
-        appendix = copilot_skill.removeprefix(root_skill)
-
-        self.assertNotEqual(copilot_skill, root_skill)
-        self.assertTrue(copilot_skill.startswith(root_skill))
-        self.assertTrue(appendix.startswith("\n## Packaged resources\n"))
-        for source in [*ROOT_REFERENCES, *ROOT_SCRIPTS]:
-            relative = source.relative_to(ROOT).as_posix()
-            with self.subTest(resource=relative):
-                self.assertIn(f"]({relative})", appendix)
+        self.assertEqual(root_skill, copilot_skill)
+        links = re.findall(r"\]\(((?:scripts|references)/[^)]+)\)", root_skill)
+        expected = [source.relative_to(ROOT).as_posix() for source in [*ROOT_REFERENCES, *ROOT_SCRIPTS]]
+        self.assertCountEqual(links, expected)
 
         loader = (ROOT / "skills" / "app-store-review" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("# Compatibility loader", loader)

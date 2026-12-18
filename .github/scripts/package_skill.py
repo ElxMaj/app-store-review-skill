@@ -21,13 +21,7 @@ def main():
         shutil.copyfile(source, destination)
 
     skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    appendix = "\n## Packaged resources\n\n"
-    appendix += "Read the relevant resources below using paths relative to this skill.\n\n"
-    appendix += "\n".join(
-        f"- [{source.relative_to(ROOT).as_posix()}]({source.relative_to(ROOT).as_posix()})"
-        for source in resources
-    ) + "\n"
-    (COPILOT / "SKILL.md").write_text(skill + appendix, encoding="utf-8")
+    (COPILOT / "SKILL.md").write_text(skill, encoding="utf-8")
 
     # Stable ordering, timestamps, permissions and compression make byte-level
     # parity checks reproducible. Only runtime resources enter the portable ZIP.

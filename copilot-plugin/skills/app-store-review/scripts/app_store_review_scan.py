@@ -26,7 +26,7 @@ from render_app_store_report import render_report_html
 from ios_platform_review import ArchiveEvidence, collect_platform_review, read_archive
 
 
-VERSION = "2.1.4"
+VERSION = "2.1.5"
 POLICY_VERIFIED_AT = "2026-10-09"
 
 DEFAULT_IGNORED_DIRS = {
@@ -1484,6 +1484,9 @@ def render_markdown(report: Dict[str, Any]) -> str:
                       f"Reference checked: {platform['reference_verified_at']} ({verification})",
                       f"Runtime tests: {runtime}", "",
                       "Technology signals route manual review; not_detected does not mean absent or not applicable.", ""])
+        for key in ("runtime_test_status", "verification_status"):
+            if key in platform:
+                lines.append(f"- `platform_review.{key}` = `{platform[key]}`")
         for item in platform["build_evidence"]:
             location = item["evidence"]["path"]
             if item["evidence"]["line"]:

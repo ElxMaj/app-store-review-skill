@@ -228,36 +228,44 @@ what needs to change. It supplies **no evidence** that a fix has shipped.
 | Existing capability missed | Give a verified path, setup and expected outcome in the cited build. Refer to the secure review-access field if needed. |
 | Change verified | Identify the corrected field or build and how to reproduce the result. Request re-review of that specific change. |
 
-For a product distinction issue, an honest reply before any changes might read as follows.
+For a product distinction concern, include a short evidence list **inside the
+draft**. Ground it in the current submission. When no files were provided, use
+an inline comparison and list the specific evidence to prepare separately
+from any attachments already available.
 
 > Hello App Review Team, thank you for reviewing [version and build]. We understand
-> the concern about [specific overlap in Apple's message]. We will revisit that
-> workflow before resubmitting. Is there another part of the experience you
-> would like us to address?
+> your concern about [specific overlap in Apple's message].
 >
-> Proposed supporting materials for re-review
-> - An annotated screenshot identifying [relevant control]
-> - A recording from [starting point] to [observable result]
+> Evidence from the submitted build
+> - [Documented behavior] addresses [specific task].
+> - [What the evidence does and does not establish about that task.]
+>
+> Supporting materials for the next submission
+> - Annotated screenshots of [existing screen and result]
+> - A recording showing [documented action and outcome]
+>
+> We will revisit [overlapping workflow] before resubmitting. Is there another
+> part of the experience you would like us to address?
 
-Identify concrete supporting materials in the reply itself when useful. Use the supplied values and omit unknowns. Never turn a suggested redesign into
-a named feature, tap path, new build or attachment. Offer evidence conditionally
-unless its presence is confirmed. Omit unsupported claims of original authorship,
-independent development, or absence of shared code or assets. An author's account
-of how they built the app belongs in the analysis with attribution. A private
-repository or first submission cannot establish lineage.
+Use only supported entries. State which files are actually attached, if any.
+Never turn a redesign proposal into a current feature, tap path or new build.
+Omit claims of independent development or absence of shared code or assets
+without evidence. A private repository or first submission cannot establish
+lineage. Attribute developer statements in the analysis.
 
-For metadata edits, name the exact cited field and phrase, and specify which
-localizations need the change without guessing their names. Keep the send
-condition outside the draft. Before verification use present intent, for example
-“We will remove ‘[cited phrase]’ from the subtitle and check each localization
-for equivalent price references.” After the edit is saved and checked, a suitable reply is:
+For metadata edits, give a single concise draft matching the actual stage.
+Name the exact cited field and phrase, without guessing locale names.
 
-> Thank you for the review under Guideline 2.3.7. We removed the cited price
-> reference from the subtitle. Please re-review the updated metadata.
+- Still uncorrected: “We will review every live subtitle localization, remove
+  ‘[cited phrase]’ and equivalent price claims only where they appear, and
+  verify the fallback product page before resubmitting.”
+- Saved and verified: “We removed ‘[cited phrase]’ from the affected subtitle.
+  Please re-review the updated metadata.”
 
-Name only verified fields and changes. Avoid “all pricing language” or “every
-locale” unless the evidence covers that scope. Include version, build, locale
-or attachments only if known and useful.
+State the send condition outside the message. Keep unaffected localizations
+unchanged. Moving a claim to the description is optional and depends on its
+accuracy, relevance and context. Omit unknown build, locale and attachment
+details. Never generalize a verified edit to all fields or storefronts.
 
 Read the reply alone before returning it. For each past-tense change, feature,
 ownership claim, number and attachment, locate its support in the case record.

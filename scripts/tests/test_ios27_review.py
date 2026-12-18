@@ -275,6 +275,11 @@ class IOS27ReviewTests(unittest.TestCase):
             self.assertIn("Runtime tests: not run", html)
             self.assertIn("## iOS 27 platform review", markdown)
             self.assertNotIn("100% ready", html)
+            for view in (html, markdown):
+                for key in ("runtime_test_status", "verification_status"):
+                    self.assertIn("platform_review." + key, view)
+                    self.assertIn(report["platform_review"][key], view)
+                self.assertIn("not_detected", view)
             self.assertEqual("1.2", report["schema_version"])
 
     def test_platform_html_escapes_supplied_evidence_and_status(self):
@@ -296,6 +301,8 @@ class IOS27ReviewTests(unittest.TestCase):
             for rendered in (render_markdown(report), render_report_html(report)):
                 self.assertIn("Runtime tests: partial", rendered)
                 self.assertIn("live checked", rendered)
+                self.assertIn("live_checked", rendered)
+                self.assertNotIn("bundled_reference", rendered)
                 self.assertIn("2026-10-10", rendered)
 
     def test_duplicate_archive_plist_is_ambiguous_not_a_policy_blocker(self):
