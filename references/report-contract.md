@@ -27,6 +27,8 @@ Order sections as follows:
 8. App Review Notes draft
 9. Approval-required fix plan
 
+Group the plan by confirmed fixes, evidence to collect before deciding, and optional improvements. In each applicable group, identify the affected target or locale, the change or check, and the observable result needed to close it. When no blocker exists, lead with the remaining release checks. Keep implementation subject to approval.
+
 Each finding uses:
 
 ```text
@@ -75,7 +77,7 @@ Emit UTF-8 JSON with this top-level shape:
   "limitations": [],
   "scanner": {
     "name": "app_store_review_scan",
-    "version": "2.1.2"
+    "version": "2.1.3"
   }
 }
 ```
@@ -240,7 +242,7 @@ The standard scanner shape renders without extra fields. A final human-reviewed 
   },
   "recovery": {
     "classification": "CLARIFY",
-    "apple_message": "Exact supplied rejection text",
+    "apple_message": "Sanitized review text",
     "reply_draft": "Draft Resolution Center response",
     "attachments": ["Annotated reviewer path"]
   },

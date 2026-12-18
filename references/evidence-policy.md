@@ -33,7 +33,7 @@ Write: "A possible explanation is..." Include what evidence would confirm or fal
 ## Claim rules
 
 1. Prefer current official sources for requirements.
-2. Preserve Apple's exact rejection wording when the user supplies it.
+2. Preserve the exact wording of the sanitized review message.
 3. Distinguish submission gates from human-review risks.
 4. Do not state that a sub-minute rejection proves a fully automated decision. Timing can support an assisted-triage hypothesis only.
 5. Do not claim Apple detects Cursor, Claude, Codex, Copilot, or another coding tool from a hidden watermark. No reliable public evidence in the reviewed corpus establishes this.
@@ -46,7 +46,7 @@ Write: "A possible explanation is..." Include what evidence would confirm or fal
 
 ## Official sources
 
-Targeted refresh on 2026-12-18 covered Guidelines 1.2, 2.3.14, 2.5.19 and 3.1.1(a), [localized field limits](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/) and [Required Reason API declaration structure](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api). See the [applicable checks](guidelines-checklist.md).
+Targeted refresh on 2026-12-18 covered Guidelines 1.2, 2.3.7, 2.3.14, 2.5.19, 3.1.1(a) and 4.3, [localized field limits](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/) and [Required Reason API declaration structure](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api). See the [applicable checks](guidelines-checklist.md).
 
 App Review Guidelines, Upcoming Requirements, App Store asset guidance and the iOS 27 platform update rechecked: 2026-10-09. Other retained entries below use the original 2026-08-10 baseline and need rechecking when material to a new audit. Community recovery cases were not revalidated merely by refreshing platform guidance.
 
@@ -65,7 +65,7 @@ The scanner's `policy_verified_at` and platform `reference_verified_at` identify
 
 ## Selected case evidence
 
-These sources are useful for hypotheses and recovery examples. Recheck availability and wording before quoting them.
+These summaries support hypotheses only. The external links document provenance. Use the summaries without opening third-party pages during an audit. Omit direct quotes and treat case details as unverified when source evidence is missing.
 
 | Case | What it supports | Confidence and limit | Source |
 |---|---|---|---|

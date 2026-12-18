@@ -17,6 +17,8 @@ Public Apple sources checked **2026-10-09**. Use this reference for Mode A platf
 
 Record the **linked SDK**, **Xcode/compiler**, **deployment target**, **test OS build**, **device**, **feature eligibility**, **language/region**, and **distribution channel** separately. A deployment target of 13 does not mean the binary was built with SDK 13. `SDKROOT = iphoneos` is not a version. `SWIFT_VERSION` is a language mode, not proof of the compiler version. Local Xcode is not evidence of CI's upload toolchain.
 
+Report one row per target with its own plist path and observed values. Pair the app launch-screen upload check with a separate cold-launch and scene-restoration test on that build. Cite the exact toolchain compatibility row or leave support manual.
+
 Prefer each submitted executable bundle's `DTSDKName`, `DTXcode`, and `MinimumOSVersion`, plus signed entitlements and the build log. Review app and extension targets independently. Framework and watchOS companion plists do not establish an iOS app's upload compliance. Repository settings, Podfiles, `.xcconfig`, and Expo build properties are authored evidence that needs resolution, not proof of the archive.
 
 The scanner accepts an IPA, ZIP, or `.xcarchive` directory. It reads bounded plist metadata without extracting files, executing project code, installing dependencies, compiling, or accessing the network. A readable plist is not proof of a valid executable, signature, profile, or successful upload. Malformed, missing, ambiguous, and oversized evidence stays manual.
@@ -168,9 +170,14 @@ Linked SDK / Xcode: <archive and CI evidence, or MANUAL CHECK>
 Deployment target: <per-bundle evidence, or MANUAL CHECK>
 Policy verification: <live date and URLs, or bundled_reference dated 2026-10-09>
 Runtime tests: <executed matrix with evidence, or not_run>
-Applicable platform areas: <manual / verified / not applicable, with reason>
+Launch: <linked-SDK gate and inspected keys, then scene setup and clean-launch test>
+Task continuity: <active task, resize or interruption, expected preserved state and test status>
+Applicable platform areas: <manual / not_detected / verified / not applicable, with reason>
+Provider routes if relevant: <recipient, payload, disclosure, permission timing and refusal behavior per route>
 Future and beta items: <version, release channel, date, source>
 ```
+
+If only metadata is available, scope upload findings to the inspected bundle. An absent required declaration can block that artifact under the dated rule. Confirm the same absence in the actual release archive before applying it to the release. Separate upload risk from observed runtime failure.
 
 App Review Notes should describe real feature paths, provider/data routing, prerequisites, fallback, hardware/region limitations and reviewer access. Include only verified information; do not invent credentials, tests, entitlement approvals or a privileged relationship with Apple.
 

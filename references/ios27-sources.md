@@ -4,6 +4,8 @@ Checked **2026-10-09** against public Apple pages. This register supports the iO
 
 ## Release and submission sources
 
+**Targeted check on 2026-12-18.** [Upcoming Requirements](https://developer.apple.com/news/upcoming-requirements/) still lists the iOS 13 upload floor, Xcode 26+ and SDK 26+. In [Xcode System Requirements](https://developer.apple.com/xcode/system-requirements), the Deployment Targets column lists iOS 15–26 for Xcode 26 and iOS 15–27 for Xcode 27. Use the matching toolchain row. Neither the device support column nor the submission minimum substitutes for it. Other entries retain their own dates.
+
 | Source | Scope and freshness limit |
 |---|---|
 | [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) | Current policy; verify wording and storefront scope when judging a finding |

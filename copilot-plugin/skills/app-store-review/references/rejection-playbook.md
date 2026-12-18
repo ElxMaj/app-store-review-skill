@@ -1,6 +1,6 @@
 # Rejection recovery playbook
 
-Preserve the supplied message and submitted build context. Replace credentials, access tokens and private identifiers with explicit redaction markers before quoting. When no message was supplied, state that it is unavailable and label the diagnosis provisional. Apply `references/evidence-policy.md` to every claim.
+Quote only the sanitized App Review message. Keep private identifiers and sign-in details out of the case record. If the original contains private values, substitute `[redacted]` and preserve the rest of the wording. Label a diagnosis without a message provisional.
 
 ## Required analysis opening
 
@@ -9,7 +9,7 @@ Begin the recovery analysis with:
 ```text
 Mode B: Rejection recovery
 Apple's message (verbatim):
-> <copy the supplied message with sensitive values replaced by [redacted]>
+> <complete sanitized Apple review text or “Message unavailable”>
 
 Response classification: <exactly one of FIX, CLARIFY, APPEAL, REQUEST INTERPRETATION>
 ```
@@ -228,15 +228,18 @@ what needs to change. It supplies **no evidence** that a fix has shipped.
 | Existing capability missed | Give a verified path, setup and expected outcome in the cited build. Refer to the secure review-access field if needed. |
 | Change verified | Identify the corrected field or build and how to reproduce the result. Request re-review of that specific change. |
 
-For a product distinction issue, an honest reply before any changes might read:
+For a product distinction issue, an honest reply before any changes might read as follows.
 
 > Hello App Review Team, thank you for reviewing [version and build]. We understand
 > the concern about [specific overlap in Apple's message]. We will revisit that
-> workflow before resubmitting. We can provide a short screen recording of the
-> current flow if useful. Is there another part of the experience you would like
-> us to address?
+> workflow before resubmitting. Is there another part of the experience you
+> would like us to address?
+>
+> Supporting materials we can provide on request
+> - An annotated screenshot identifying [relevant control]
+> - A recording from [starting point] to [observable result]
 
-Use the supplied values and omit unknowns. Never turn a suggested redesign into
+Identify concrete supporting materials in the reply itself when useful. Use the supplied values and omit unknowns. Never turn a suggested redesign into
 a named feature, tap path, new build or attachment. Offer evidence conditionally
 unless its presence is confirmed. Omit unsupported claims of original authorship,
 independent development, or absence of shared code or assets. An author's account
