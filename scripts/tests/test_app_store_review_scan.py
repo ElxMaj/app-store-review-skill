@@ -222,7 +222,7 @@ class ScannerTests(unittest.TestCase):
             report = scan(Path(temporary))
 
             self.assertEqual("2026-10-09", report["policy_verified_at"])
-            self.assertEqual("2.0.0", report["scanner"]["version"])
+            self.assertEqual("2.1.0", report["scanner"]["version"])
 
     def test_metadata_report_discloses_language_live_state_and_visual_limits(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -536,9 +536,103 @@ class ScannerTests(unittest.TestCase):
             self.assertIn("xcode", report["project"]["frameworks"])
             self.assertEqual(2, len(report["project"]["targets"]))
             titles = {item["title"] for item in report["findings"]}
-            self.assertIn("Camera API lacks NSCameraUsageDescription", titles)
-            self.assertIn("Required Reason API declaration missing for UserDefaults", titles)
-            self.assertEqual("NOT READY", report["verdict"])
+            self.assertIn("Verify camera access and NSCameraUsageDescription", titles)
+            self.assertIn("Verify Required Reason API declaration for UserDefaults", titles)
+            self.assertEqual("NEEDS REVIEW", report["verdict"])
+            self.assertEqual(0, report["counts"]["blocker"])
+
+    def test_expo_camera_checks_built_target_even_when_source_disagrees(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            key = "NSCameraUsageDescription"
+            (root / "package.json").write_text(json.dumps({"dependencies": {"expo-camera": "latest"}}))
+            (root / "Scan.tsx").write_text("await Camera.requestCameraPermissionsAsync()")
+            (root / "app.json").write_text(json.dumps({"expo": {"ios": {
+                "infoPlist": {key: "Scan a parcel label."}}}}))
+            archive = root / "Candidate.ipa"
+            app = "Payload/App.app/Info.plist"
+            extension = "Payload/App.app/PlugIns/Widget.appex/Info.plist"
+            def candidate(plists):
+                with zipfile.ZipFile(archive, "w") as output:
+                    for path, plist in plists.items():
+                        output.writestr(path, plistlib.dumps(plist))
+                return scan(root, archive)
+
+            missing = candidate({app: {key: " "}})
+            issue = next(item for item in missing["findings"] if key in item["title"])
+            self.assertEqual("warning", issue["severity"])
+            self.assertEqual(["Scan.tsx", "archive:" + app], [e["path"] for e in issue["evidence"]])
+            (root / "app.json").write_text('{"expo": {"ios": {}}}')
+            value = {key: "扫描包裹标签以添加快递单号"}
+            built = candidate({app: value})
+            self.assertFalse(any(item["id"].startswith("ASR-PERM-") for item in built["findings"]))
+            mixed = candidate({app: {}, extension: value})
+            check = next(item for item in mixed["manual_checks"] if key in item["title"])
+            self.assertIn(app, check["verification"])
+            self.assertNotIn(value[key], json.dumps(mixed, ensure_ascii=False))
+
+    def test_incomplete_reasons_do_not_satisfy_privacy_check(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "Settings.swift").write_text("UserDefaults.standard")
+            for kind in ("expo", "plist"):
+                for reasons in ([], [" "], "CA92.1", [1], ["CA92.1"]):
+                    with self.subTest(kind=kind, reasons=reasons):
+                        manifest = {"NSPrivacyAccessedAPITypes": [{
+                            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+                            "NSPrivacyAccessedAPITypeReasons": reasons,
+                        }]}
+                        if kind == "expo":
+                            path = root / "app.json"
+                            path.write_text(json.dumps({"expo": {"ios": {"privacyManifests": manifest}}}))
+                        else:
+                            path = root / "PrivacyInfo.xcprivacy"
+                            path.write_bytes(plistlib.dumps(manifest))
+                        report = scan(root)
+                        path.unlink()
+                        ids = [f["id"] for f in report["findings"]]
+                        self.assertEqual(reasons != ["CA92.1"], "ASR-PRIVACY-REASONS" in ids)
+                        self.assertEqual(reasons != ["CA92.1"], any(
+                            "UserDefaults" in f["title"] for f in report["findings"]))
+
+    def test_localized_length_boundaries_without_exposing_copy(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_fastlane_metadata(root, "en-US", "name.txt", "a")
+            write_fastlane_metadata(root, "it", "name.txt", "AB")
+            write_fastlane_metadata(root, "fr", "subtitle.txt", "e\u0301" * 30 + "\n")
+            write_fastlane_metadata(root, "de-DE", "subtitle.txt", "PrivateCopy" * 3)
+            write_fastlane_metadata(root, "pt", "description.txt", "PrivateCopy" * 3)
+            report = scan(root)
+            issues = [i for i in report["findings"] if i["id"].startswith("ASR-METADATA-LENGTH")]
+            self.assertEqual(2, len(issues))
+            self.assertTrue(all(i["severity"] == "warning" for i in issues))
+            self.assertEqual(["fastlane/metadata/en-US/name.txt", "fastlane/metadata/de-DE/subtitle.txt"],
+                             [e["path"] for i in issues for e in i["evidence"]])
+            self.assertNotIn("PrivateCopy", json.dumps(report))
+
+    def test_installed_skill_fixtures_are_excluded_from_app_evidence(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for directory in (".agents", ".claude", ".codex"):
+                fixture = root / directory / "skills/app-store-review/evals/camera"
+                fixture.mkdir(parents=True)
+                (fixture / "Example.tsx").write_text("Camera.requestCameraPermissionsAsync()")
+            self.assertFalse(any("ASR-PERM" in i["id"] for i in scan(root)["findings"]))
+
+    def test_automatic_discovery_skips_external_symlinks(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "app"
+            root.mkdir()
+            external = Path(temporary) / "elsewhere"
+            external.write_text("Camera.requestCameraPermissionsAsync()")
+            (root / "symlink.tsx").symlink_to(external)
+            locale = root / "fastlane" / "metadata" / "en-US"
+            locale.mkdir(parents=True)
+            (locale / "subtitle.txt").symlink_to(external)
+            report = scan(root)
+            self.assertEqual(0, report["metadata_scan"]["files_scanned"])
+            self.assertFalse(any("ASR-PERM" in i["id"] for i in report["findings"]))
 
     def test_expo_authored_config_satisfies_static_privacy_checks(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 540 500" fill="none" stroke="#123f34" stroke-linejoin="round">
+  <title>Exploded view of an app icon, configuration and build</title>
+  <defs>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r=".72" fill="#123f34" stroke="none"/>
+    </pattern>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0V4" stroke-width="1.5"/>
+    </pattern>
+    <path id="tile" d="M0-122C28-122 43-116 75-98L165-47C228-11 228 11 165 47L75 98C43 116 28 122 0 122S-43 116-75 98L-165 47C-228 11-228-11-165-47L-75-98C-43-116-28-122 0-122Z"/>
+    <path id="edge" d="M-212.25 0V15C-212.25 32-196.5 44-165 62L-75 113C-43 131-28 137 0 137S43 131 75 113L165 62C196.5 44 212.25 32 212.25 15V0Z"/>
+    <g id="cross"><path d="M-7 0H7M0-7V7"/></g>
+    <g id="plate" stroke-width="1.65">
+      <use xlink:href="#edge" fill="#f9f8ef"/>
+      <use xlink:href="#edge" fill="url(#hatch)" stroke="none"/>
+      <use xlink:href="#tile" fill="#f9f8ef"/>
+    </g>
+    <g id="contact"><circle r="5" fill="#f9f8ef" stroke-width="1.5"/><circle r="2" fill="#123f34" stroke="none"/></g>
+  </defs>
+  <g stroke-width=".85" opacity=".58">
+    <path d="M13 180 311 11M229 11 527 180M13 321 311 490M229 490 527 321M13 250 270 105 527 250 270 395Z" stroke-dasharray="3 5"/>
+    <use xlink:href="#cross" x="30" y="36"/><use xlink:href="#cross" x="510" y="36"/>
+    <use xlink:href="#cross" x="30" y="464"/><use xlink:href="#cross" x="510" y="464"/>
+  </g>
+  <g transform="translate(270 347)">
+    <use xlink:href="#tile" y="30" fill="url(#dots)" stroke="none"/>
+    <use xlink:href="#plate"/>
+    <g transform="matrix(.86 .49 -.86 .49 0 0)" stroke-width="1.5">
+      <rect x="-134" y="-134" width="268" height="268" rx="60"/>
+      <rect x="-65" y="-65" width="130" height="130" rx="13" fill="#123f34"/>
+      <path d="M-100-128V-89L-84-73V-20H-66M-130-20H-107L-85 2H-66M-65 19H-91L-115 43H-135M-64 38H-85L-110 63H-135M-65 57H-77L-115 95M-42 65V80L-80 118M-18 65V88L-64 134M0 65V91L-24 115V134M18 65V95L37 114V134M38 65V80L90 132M65-10H95L133-48M65 15H102L133-16M65 37H112L133 58M65 55H104L130 81M70 105 50 85V66"/>
+      <use xlink:href="#contact" x="-110" y="63"/><use xlink:href="#contact" x="-85" y="2"/>
+      <use xlink:href="#contact" x="-42" y="80"/><use xlink:href="#contact" x="37" y="114"/>
+      <use xlink:href="#contact" x="70" y="105"/><use xlink:href="#contact" x="102" y="15"/>
+    </g>
+  </g>
+  <g transform="translate(270 244)">
+    <use xlink:href="#plate"/>
+    <g transform="matrix(.86 .49 -.86 .49 0 0)">
+      <rect x="-134" y="-134" width="268" height="268" rx="60" stroke-width="1.5"/>
+      <rect x="-120" y="-120" width="240" height="240" rx="50" fill="url(#dots)" stroke="none"/>
+      <path d="M-81-95H81V95H-81Z" stroke-width="2" fill="#f9f8ef"/>
+      <path d="M-60-42H59M-32-14H58M-32 19H34M-32 52H56" stroke-width="5"/>
+      <path d="M-60-22H-45V-7H-60ZM-60 11H-45V26H-60ZM-60 44H-45V59H-60Z" stroke-width="2"/>
+    </g>
+  </g>
+  <g stroke-dasharray="3 5" stroke-width="1.2">
+    <path d="M58 141V347M482 141V347M270 263V348M130 221V308M410 221V308"/>
+  </g>
+  <g transform="translate(270 141)">
+    <use xlink:href="#edge" fill="#123f34"/>
+    <use xlink:href="#tile" fill="#b9e3c9" stroke-width="2.2"/>
+    <g transform="matrix(.86 .49 -.86 .49 0 0)">
+      <rect x="-134" y="-134" width="268" height="268" rx="60" stroke-width="1.5"/>
+      <g stroke-width="1" opacity=".55">
+        <circle r="104"/><circle r="70"/><circle r="49"/>
+        <path d="M-116-116 116 116M116-116-116 116M0-134V134M-134 0H134M-69-134V134M69-134V134M-134-69H134M-134 69H134"/>
+      </g>
+      <path transform="rotate(-32)" d="M-74-5-21 56 82-55" stroke-width="32" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

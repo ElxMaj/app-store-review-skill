@@ -108,15 +108,10 @@ for (const viewport of VIEWPORTS) {
     expect(response.status()).toBe(200);
     await page.evaluate(() => document.fonts.ready);
 
-    await expect(page.locator(".campaign-hero")).toHaveCount(1);
-    await expect(page.locator(".campaign-title")).toHaveCount(1);
-    await expect(page.locator(".campaign-hero article, .campaign-hero aside")).toHaveCount(0);
-    await expect(page.locator("body > .campaign-nav")).toHaveCount(1);
-    await expect(page.locator(".campaign-nav a")).toHaveCount(2);
-    await expect(page.getByRole("link", { name: "Report", exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: /GitHub/ })).toBeVisible();
-    await expect(page.locator(".site-header, .brand")).toHaveCount(0);
-    await expect(page.locator(".report-stage")).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator(".nav-github")).toBeVisible();
+    await expect(page.locator("#report")).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Copy install command" })).toBeVisible();
 
     const geometry = await page.evaluate(() => {
       const rect = (selector) => {
@@ -134,23 +129,15 @@ for (const viewport of VIEWPORTS) {
         Math.min(first.right, second.right) - Math.max(first.left, second.left) > 1 &&
         Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top) > 1;
 
-      const hero = rect(".campaign-hero");
-      const title = rect(".campaign-title");
-      const callToAction = rect(".button-primary");
-      const navigation = rect(".campaign-nav");
-      const art = rect(".campaign-art");
-      const reportImage = document.querySelector(".report-artifact img");
-      const heroBackground = getComputedStyle(document.querySelector(".campaign-hero")).backgroundColor;
-      const reportBackground = getComputedStyle(document.querySelector(".report-stage")).backgroundColor;
-      const titleStyles = getComputedStyle(document.querySelector(".campaign-title"));
-      const callToActionStyles = getComputedStyle(document.querySelector(".button-primary"));
-      const titleVisualLineCount = Array.from(
-        document.querySelectorAll(".campaign-title > span"),
-      ).reduce((count, span) => {
-        const range = document.createRange();
-        range.selectNodeContents(span);
-        return count + range.getClientRects().length;
-      }, 0);
+      const hero = rect(".intro");
+      const title = rect("h1");
+      const callToAction = rect(".command-dock");
+      const navigation = rect(".site-nav");
+      const art = rect(".layers");
+      const illustration = document.querySelector(".layers");
+      // Italic text and plain text can share a line but have separate client rects.
+      const lineHeight = parseFloat(getComputedStyle(document.querySelector("h1")).lineHeight);
+      const titleVisualLineCount = Math.round(title.height / lineHeight);
 
       return {
         overflow: Math.max(
@@ -158,38 +145,27 @@ for (const viewport of VIEWPORTS) {
           document.body.scrollWidth,
         ) - window.innerWidth,
         callToAction,
-        callToActionBackground: callToActionStyles.backgroundColor,
-        callToActionColor: callToActionStyles.color,
         callToActionInsideHero:
           callToAction.top >= hero.top - 1 &&
           callToAction.right <= hero.right + 1 &&
           callToAction.bottom <= hero.bottom + 1 &&
           callToAction.left >= hero.left - 1,
         callToActionOverlapsTitle: overlaps(callToAction, title),
-        heroStartsAtViewportTop: Math.abs(hero.top) <= 1,
         navigationInsideViewport:
           navigation.top >= 0 &&
           navigation.right <= window.innerWidth + 1 &&
           navigation.bottom <= window.innerHeight + 1 &&
           navigation.left >= -1,
         navigationOverlapsTitle: overlaps(navigation, title),
-        artCoversHero:
-          art.width >= hero.width - 1 && art.height >= hero.height - 1,
-        titleLineCount: document.querySelectorAll(".campaign-title > span").length,
+        illustrationLoaded: illustration.complete && illustration.naturalWidth > 0,
+        artOverlapsTitle: overlaps(art, title),
+        artOverlapsCommand: overlaps(art, callToAction),
+        titleLineCount: document.querySelectorAll("h1 > span").length,
         titleVisualLineCount,
-        titleFont: titleStyles.fontFamily,
-        titleTrackingEm:
-          Number.parseFloat(titleStyles.letterSpacing) /
-          Number.parseFloat(titleStyles.fontSize),
         bodyFont: getComputedStyle(document.body).fontFamily,
-        reportDisclosureFontSize: Number.parseFloat(
-          getComputedStyle(document.querySelector(".report-artifact figcaption")).fontSize,
-        ),
         commandFontSize: Number.parseFloat(
           getComputedStyle(document.querySelector(".command-dock code")).fontSize,
         ),
-        themeSwitchIsVisible: heroBackground !== reportBackground,
-        reportImageLoaded: reportImage.complete && reportImage.naturalWidth > 0,
       };
     });
 
@@ -197,23 +173,26 @@ for (const viewport of VIEWPORTS) {
     expect(geometry.overflow).toBeLessThanOrEqual(1);
     expect(geometry.callToAction.top).toBeGreaterThanOrEqual(0);
     expect(geometry.callToAction.bottom).toBeLessThanOrEqual(viewport.height + 1);
-    expect(geometry.callToActionBackground).toBe("rgb(247, 248, 246)");
-    expect(geometry.callToActionColor).toBe("rgb(16, 21, 30)");
     expect(geometry.callToActionInsideHero).toBe(true);
     expect(geometry.callToActionOverlapsTitle).toBe(false);
-    expect(geometry.heroStartsAtViewportTop).toBe(true);
     expect(geometry.navigationInsideViewport).toBe(true);
     expect(geometry.navigationOverlapsTitle).toBe(false);
-    expect(geometry.artCoversHero).toBe(true);
+    expect(geometry.illustrationLoaded).toBe(true);
+    expect(geometry.artOverlapsTitle).toBe(false);
+    expect(geometry.artOverlapsCommand).toBe(false);
     expect(geometry.titleLineCount).toBe(2);
     expect(geometry.titleVisualLineCount).toBe(2);
-    expect(geometry.titleFont).toContain("Campaign Display");
-    expect(geometry.titleTrackingEm).toBeGreaterThanOrEqual(-0.02);
     expect(geometry.bodyFont).toContain("Geist Sans");
-    expect(geometry.reportDisclosureFontSize).toBeGreaterThanOrEqual(12);
     expect(geometry.commandFontSize).toBeGreaterThanOrEqual(12);
-    expect(geometry.themeSwitchIsVisible).toBe(true);
-    expect(geometry.reportImageLoaded).toBe(true);
+    await page.getByRole("link", { name: "See an example ↓" }).click();
+    await expect(page).toHaveURL(/#report$/);
+    for (const summary of await page.locator("summary").all()) {
+      await summary.focus();
+      if (!(await summary.evaluate(el => el.parentElement.open))) await page.keyboard.press("Enter");
+      await expect(page.locator("details[open]")).toHaveCount(1);
+      await expect(summary.locator("..").locator("p").first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+    }
   });
 }
 
@@ -271,11 +250,11 @@ for (const viewport of FONT_FAILURE_VIEWPORTS) {
         Math.min(first.right, second.right) - Math.max(first.left, second.left) > 1 &&
         Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top) > 1;
 
-      const hero = bounds(document.querySelector(".campaign-hero"));
-      const title = bounds(document.querySelector(".campaign-title"));
-      const callToAction = bounds(document.querySelector(".button-primary"));
+      const hero = bounds(document.querySelector(".intro"));
+      const title = bounds(document.querySelector("h1"));
+      const callToAction = bounds(document.querySelector(".command-dock"));
       const titleLines = Array.from(
-        document.querySelectorAll(".campaign-title > span"),
+        document.querySelectorAll("h1 > span"),
         textBounds,
       );
 
@@ -300,3 +279,31 @@ for (const viewport of FONT_FAILURE_VIEWPORTS) {
     expect(geometry.callToActionVisible).toBe(true);
   });
 }
+
+for (const allowed of [true, false]) {
+  test("copy command with clipboard permission " + allowed, async ({ page }) => {
+    await page.addInitScript((allowed) => {
+      Object.defineProperty(navigator, "clipboard", {value: {
+        writeText: async value => {
+          if (!allowed) throw new Error("Permission denied");
+          window.copied = value;
+        },
+      }});
+    }, allowed);
+    await page.goto(landingUrl);
+    const button = page.getByRole("button", {name: "Copy install command"});
+    await button.click();
+    await expect(button).toHaveText(allowed ? "Copied" : "Selected");
+    expect(await page.evaluate(() => window.copied || getSelection().toString()))
+      .toBe("npx skills add ElxMaj/app-store-review-skill");
+    await expect(button).toBeEnabled();
+    await expect(button).toHaveText("Copy");
+  });
+}
+
+test("a missing script leaves a selectable command without a dead button", async ({ page }) => {
+  await page.route("**/site.js", route => route.abort());
+  await page.goto(landingUrl);
+  await expect(page.locator(".copy-button")).toBeHidden();
+  await expect(page.locator("#install-command")).toBeVisible();
+});

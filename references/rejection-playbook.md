@@ -1,6 +1,6 @@
 # Rejection recovery playbook
 
-Use this only after preserving Apple's exact message and the submitted build or metadata context. Apply `references/evidence-policy.md` to every claim.
+Preserve the supplied message and submitted build context. Replace credentials, access tokens and private identifiers with explicit redaction markers before quoting. When no message was supplied, state that it is unavailable and label the diagnosis provisional. Apply `references/evidence-policy.md` to every claim.
 
 ## Required analysis opening
 
@@ -36,7 +36,7 @@ Capture before advising:
 - screenshots or attachments Apple supplied
 - device and OS named by Apple, if any
 - prior messages, resubmissions, and changes
-- current binary, metadata, review notes, and demo credentials
+- current binary, metadata, review notes, and demo access status
 - whether the issue is reproducible
 
 Do not infer the rejected build from the current branch when they differ.

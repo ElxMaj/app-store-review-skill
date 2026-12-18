@@ -46,6 +46,8 @@ Write: "A possible explanation is..." Include what evidence would confirm or fal
 
 ## Official sources
 
+Targeted refresh on 2026-12-18 covered Guidelines 1.2, 2.3.14, 2.5.19 and 3.1.1(a), [localized field limits](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/) and [Required Reason API declaration structure](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api). See the [applicable checks](guidelines-checklist.md).
+
 App Review Guidelines, Upcoming Requirements, App Store asset guidance and the iOS 27 platform update rechecked: 2026-10-09. Other retained entries below use the original 2026-08-10 baseline and need rechecking when material to a new audit. Community recovery cases were not revalidated merely by refreshing platform guidance.
 
 | Subject | Source |

@@ -59,6 +59,11 @@
           "path": "app.json",
           "line": 18,
           "excerpt": "ios.infoPlist does not include NSCameraUsageDescription"
+        },
+        {
+          "path": "Payload/ParcelTrack.app/Info.plist",
+          "line": null,
+          "excerpt": "Confirmed missing NSCameraUsageDescription in the candidate app bundle. The Scan label action reaches the permission request."
         }
       ],
       "reason": "The release flow requests access to a protected resource without a specific explanation of why the app needs it.",
@@ -131,7 +136,7 @@
     {
       "id": "ASR-MANUAL-DEPLOYMENT",
       "title": "Verify the upload toolchain and supported OS",
-      "reason": "The fictional sample has no candidate archive. Authored settings cannot establish linked SDK, Xcode, or each extension deployment target.",
+      "reason": "The supplied camera-key excerpt cannot establish linked SDK, Xcode, or each extension deployment target.",
       "verification": "Inspect each executable bundle and CI log against current upload requirements and the selected toolchain support table."
     },
     {
@@ -181,7 +186,7 @@
     "No App Store Connect metadata export was supplied.",
     "Subscription and notification paths were not executed on a release build.",
     "The sample contains fictional project evidence for demonstration only.",
-    "No candidate archive or signed capabilities were supplied.",
+    "Only the camera-key check was supplied from the built plist. The full archive and signed capabilities remain unverified.",
     "iOS 27 runtime, Duo adaptation and new App Store asset checks were not executed."
   ],
   "craft": {
@@ -266,7 +271,7 @@
   ],
   "scanner": {
     "name": "app_store_review_scan",
-    "version": "2.0.0"
+    "version": "2.1.0"
   },
   "disclaimer": "Fictional sample based on public guidance. Approval is not guaranteed. Not affiliated with Apple.",
   "platform_review": {
