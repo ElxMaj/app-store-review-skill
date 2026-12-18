@@ -42,7 +42,7 @@ Exclude standalone SwiftUI implementation and debugging requests.
 
 Confirm app-project evidence at the supplied root. For a message, description, screenshots or metadata alone, review those materials directly. Never scan an unrelated directory or the skill installation.
 
-Set `SKILL_ROOT` to the trusted installation containing this SKILL.md. Run its scanner with absolute paths. For a single written deliverable or chat-only results use `--format json` without `--output-dir`.
+Set `SKILL_ROOT` to the trusted installation containing this SKILL.md. Run its scanner with absolute paths. For a single Markdown or chat response use `--format json` without `--output-dir`.
 
 ```bash
 python3 "$SKILL_ROOT"/scripts/app_store_review_scan.py <project-path> --format all --output-dir <report-directory>
@@ -82,11 +82,11 @@ For a recheck, match by finding ID **and** target or locale. Mark each previous 
 
 ### 3. Establish review scope
 
-Inventory framework, app and extension targets, generated settings, plist sources, entitlements, privacy manifests, user-facing flows and supplied store assets. Resolve generated configuration using `references/frameworks.md`. Without a built target, flag its membership and merged values for manual inspection.
+List each app and extension by exact bundle ID and source. Compare generated settings, entitlements, privacy manifests, user-facing flows and store assets. Resolve generated configuration using `references/frameworks.md`. Without a built target, flag its membership and merged values for manual inspection.
 
 ### 4. Review the platform
 
-Apply `references/ios27-readiness.md` and the dated channels in `references/ios27-sources.md`. Compare each bundle's SDK, Xcode and minimum OS with the upload requirements. Separate linked-SDK gates, toolchain support, runtime tests and future requirements.
+Apply `references/ios27-readiness.md` and the dated channels in `references/ios27-sources.md`. Compare each bundle's SDK, Xcode and minimum OS with the upload requirements. Scope upload blockers to the inspected artifact. Separate linked-SDK gates, toolchain support, runtime tests and future requirements.
 
 Answer adoption questions directly. Trace the core workflow from first action to repeat value under 4.2 and 4.3. For AI claims, map each provider and fallback to data sent, consent and refusal behavior. Test device eligibility separately.
 
@@ -139,7 +139,7 @@ Apple's message (verbatim):
 Response classification: <FIX | CLARIFY | APPEAL | REQUEST INTERPRETATION>
 ```
 
-Choose one classification. Put alternatives under `Contingencies`. For an unimplemented fix, acknowledge the concern and offer supporting evidence conditionally. Identify the rejected build when supplied. Keep proposals and unverified provenance out of the sendable reply. Never recommend evasion.
+Choose one classification. Put alternatives under `Contingencies`. For an unimplemented fix, acknowledge the concern and offer supporting evidence conditionally. Identify the rejected build when supplied. Keep proposals, anecdotes and unverified provenance out of the sendable reply. Never recommend evasion.
 
 ## Mode C: Human-craft audit
 

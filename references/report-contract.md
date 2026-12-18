@@ -77,7 +77,7 @@ Emit UTF-8 JSON with this top-level shape:
   "limitations": [],
   "scanner": {
     "name": "app_store_review_scan",
-    "version": "2.1.3"
+    "version": "2.1.4"
   }
 }
 ```
@@ -141,6 +141,8 @@ emits `runtime_test_status = not_run`. A reviewed report may use `partial` or
 `executed` only with a recorded test matrix and results; `executed` does not imply
 every test passed.
 
+Keep `project.bundle_identifiers` separate from `project.targets`. Each identifier has a `source` (authored or archive), `kind` (app or extension), `identifier`, `path` and `key`. No resolved ID means more evidence is needed.
+
 For archive rows, `bundle_kind` identifies the app or extension and `requirement`
 links to the dated entry in `submission_requirements`. The `comparison` is
 `meets_minimum`, `below_minimum` or `unresolved` for that one field only.
@@ -181,7 +183,7 @@ Each finding object contains:
     {
       "path": "Sources/Camera.swift",
       "line": 42,
-      "excerpt": "AVCaptureSession()"
+      "signal": "Camera capture API used on the scan path"
     }
   ],
   "evidence_total": 1,
@@ -192,7 +194,7 @@ Each finding object contains:
 }
 ```
 
-The deterministic scanner uses a trusted `signal` string instead of copying source text into its preliminary JSON. A reviewed final report may replace `signal` with a minimal `excerpt` only after treating the source as untrusted data and confirming the excerpt is necessary. The HTML renderer accepts either field.
+Use structured evidence with a path, line and short `signal` describing the observed behavior or missing key. Keep raw source, private data and credential values out of all report formats. The HTML renderer retains locations from legacy evidence objects but omits raw excerpts and unstructured entries. Review all user-supplied fields before sharing.
 
 `metadata_scan.files_discovered` is the number of deduplicated explicit and
 auto-discovered metadata inputs. `metadata_scan.files_scanned` is the number

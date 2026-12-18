@@ -428,6 +428,13 @@ def render_scope(report: Mapping[str, Any]) -> str:
     frameworks = join_names(as_list(project.get("frameworks")))
     targets = join_names(as_list(project.get("targets")))
     native_root = project.get("native_ios_root") or "Not resolved"
+    identifiers = "".join(
+        f'<li>{escape(item.get("source"))} {escape(item.get("kind"))}: '
+        f'<strong>{escape(item.get("identifier"))}</strong> '
+        f'({escape(item.get("path"))} · {escape(item.get("key"))})</li>'
+        for item in as_list(project.get("bundle_identifiers")) if isinstance(item, Mapping)
+    )
+    bundle_list = f'<h3>Bundle identifiers</h3><ul class="limitations">{identifiers}</ul>' if identifiers else ""
     limitations = as_list(report.get("limitations"))
     limitations_html = "".join(f"<li>{escape(item)}</li>" for item in limitations)
     if not limitations_html:
@@ -444,7 +451,7 @@ def render_scope(report: Mapping[str, Any]) -> str:
         <div class="scope-item"><span class="scope-label">Native iOS root</span><span class="scope-value mono">{escape(native_root)}</span></div>
         <div class="scope-item"><span class="scope-label">Targets</span><span class="scope-value">{escape(targets)}</span></div>
       </div>
-      <ul class="limitations">{limitations_html}</ul>
+      {bundle_list}<ul class="limitations">{limitations_html}</ul>
     </section>
     """
 
@@ -532,12 +539,12 @@ def render_finding(item: Mapping[str, Any]) -> str:
     evidence_items = []
     for evidence in as_list(item.get("evidence")):
         if not isinstance(evidence, Mapping):
-            evidence_items.append(f'<li><span class="evidence-excerpt">{escape(evidence)}</span></li>')
+            evidence_items.append('<li>Unstructured evidence omitted. Check the original report locally.</li>')
             continue
         evidence_items.append(
             "<li>"
             f'<span class="evidence-path mono">{escape(evidence_location(evidence))}</span>'
-            f'<span class="evidence-excerpt">{escape(evidence.get("signal") or evidence.get("excerpt"), "No evidence signal supplied")}</span>'
+            f'<span class="evidence-excerpt">{escape(evidence.get("signal"), "Source text omitted. Verify at the cited location.")}</span>'
             "</li>"
         )
     if not evidence_items:

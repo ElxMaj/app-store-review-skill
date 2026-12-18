@@ -53,17 +53,17 @@
         {
           "path": "src/features/scan/LabelScanner.tsx",
           "line": 42,
-          "excerpt": "const permission = await Camera.requestCameraPermissionsAsync()"
+          "signal": "The label scanner requests camera access."
         },
         {
           "path": "app.json",
           "line": 18,
-          "excerpt": "ios.infoPlist does not include NSCameraUsageDescription"
+          "signal": "ios.infoPlist does not include NSCameraUsageDescription"
         },
         {
           "path": "Payload/ParcelTrack.app/Info.plist",
           "line": null,
-          "excerpt": "Confirmed missing NSCameraUsageDescription in the candidate app bundle. The Scan label action reaches the permission request."
+          "signal": "Confirmed missing NSCameraUsageDescription in the candidate app bundle. The Scan label action reaches the permission request."
         }
       ],
       "reason": "The release flow requests access to a protected resource without a specific explanation of why the app needs it.",
@@ -80,12 +80,12 @@
         {
           "path": "ios/ParcelTrackWidget/TimelineProvider.swift",
           "line": 31,
-          "excerpt": "UserDefaults(suiteName: appGroupIdentifier)"
+          "signal": "Widget storage uses a shared UserDefaults suite."
         },
         {
           "path": "ios/ParcelTrackWidget",
           "line": null,
-          "excerpt": "No PrivacyInfo.xcprivacy was found in the extension source folder."
+          "signal": "No PrivacyInfo.xcprivacy was found in the extension source folder."
         }
       ],
       "reason": "Privacy manifests are target-sensitive. The app target manifest does not prove that the extension ships the required declaration.",
@@ -102,12 +102,12 @@
         {
           "path": "src/screens/HomeScreen.tsx",
           "line": 88,
-          "excerpt": "<Text>No items yet</Text>"
+          "signal": "Empty state uses the generic message “No items yet”."
         },
         {
           "path": "src/screens/WatchlistScreen.tsx",
           "line": 64,
-          "excerpt": "<Text>No items yet</Text>"
+          "signal": "Empty state uses the generic message “No items yet”."
         }
       ],
       "reason": "Two high-traffic screens use the same placeholder copy and provide no next action, which makes the product feel generic during first review.",
@@ -124,7 +124,7 @@
         {
           "path": "docs/app-review-notes.md",
           "line": 12,
-          "excerpt": "The app includes a home screen widget."
+          "signal": "The app includes a home screen widget."
         }
       ],
       "reason": "The note names the feature but does not tell a reviewer how to add it or what successful data looks like.",
@@ -271,7 +271,7 @@
   ],
   "scanner": {
     "name": "app_store_review_scan",
-    "version": "2.1.3"
+    "version": "2.1.4"
   },
   "disclaimer": "Fictional sample based on public guidance. Approval is not guaranteed. Not affiliated with Apple.",
   "platform_review": {

@@ -26,7 +26,7 @@ from render_app_store_report import render_report_html
 from ios_platform_review import ArchiveEvidence, collect_platform_review, read_archive
 
 
-VERSION = "2.1.3"
+VERSION = "2.1.4"
 POLICY_VERIFIED_AT = "2026-10-09"
 
 DEFAULT_IGNORED_DIRS = {
@@ -231,6 +231,7 @@ class ScanContext:
         self.frameworks: List[str] = []
         self.native_ios_root: Optional[str] = None
         self.targets: List[Dict[str, str]] = []
+        self.bundle_identifiers: List[Dict[str, str]] = []
         self.config_values: Dict[str, List[Tuple[Any, Evidence]]] = defaultdict(list)
         self.privacy_categories: Dict[str, List[Evidence]] = defaultdict(list)
 
@@ -703,6 +704,16 @@ def record_privacy_manifest(ctx: ScanContext, value: Dict[str, Any], path: Path)
         )
 
 
+def record_bundle_id(ctx: ScanContext, value: Any, source: str, kind: str, path: str, key: str) -> None:
+    # Preserve the origin. A plug-in option does not establish a generated target.
+    # Never echo unresolved substitutions, free text or other plugin settings.
+    if not isinstance(value, str) or len(value) > 255 or not re.fullmatch(r"[A-Za-z0-9-]+(?:[.][A-Za-z0-9-]+)+", value):
+        if source != "archive":
+            return
+        value = "MANUAL CHECK (unresolved)"
+    ctx.bundle_identifiers.append({"identifier": value, "source": source, "kind": kind, "path": path, "key": key})
+
+
 def collect_expo_config(ctx: ScanContext) -> None:
     for path in ctx.files:
         if path.name not in {"app.json", "app.config.json"}:
@@ -716,6 +727,15 @@ def collect_expo_config(ctx: ScanContext) -> None:
         ios = expo.get("ios", {})
         if not isinstance(ios, dict):
             continue
+        if "expo" in data or "expo" in ctx.frameworks:
+            prefix = "expo." if "expo" in data else ""
+            record_bundle_id(ctx, ios.get("bundleIdentifier"), "authored", "app",
+                             ctx.rel(path), prefix + "ios.bundleIdentifier")
+            plugins = expo.get("plugins")
+            for index, plugin in enumerate(plugins if isinstance(plugins, list) else []):
+                if isinstance(plugin, list) and len(plugin) == 2 and isinstance(plugin[1], dict):
+                    record_bundle_id(ctx, plugin[1].get("extensionBundleIdentifier"), "authored", "extension",
+                                     ctx.rel(path), f"{prefix}plugins[{index}][1].extensionBundleIdentifier")
         for group in ("infoPlist", "entitlements"):
             values = ios.get(group, {})
             if isinstance(values, dict):
@@ -1227,6 +1247,9 @@ def scan_archive(ctx: ScanContext, archive_data: ArchiveEvidence) -> None:
             "Create the release archive and rerun the scanner with --archive, then inspect merged configuration with Apple tooling.",
         )
         return
+    for bundle in archive_data.bundles:
+        record_bundle_id(ctx, bundle["values"].get("CFBundleIdentifier"), "archive", bundle["kind"],
+                         f"archive:{ctx.archive.name}/{bundle['path']}", "CFBundleIdentifier")
     ctx.limitations.extend(archive_data.limitations)
     ctx.limitations.append("Archive inspection collects bundle metadata and file paths; executable validity, signing, provisioning, and launch have not been validated.")
     ctx.add_manual(
@@ -1403,6 +1426,7 @@ def run_scan(ctx: ScanContext) -> Dict[str, Any]:
             "frameworks": sorted(set(ctx.frameworks)),
             "native_ios_root": ctx.native_ios_root,
             "targets": ctx.targets,
+            "bundle_identifiers": ctx.bundle_identifiers,
         },
         "metadata_scan": metadata_scan_summary(ctx),
         "platform_review": platform_review,
@@ -1443,6 +1467,9 @@ def render_markdown(report: Dict[str, Any]) -> str:
         "## Scope and limitations",
         "",
     ]
+    for bundle in project.get("bundle_identifiers", []):
+        lines.append(f"- {bundle['source']} {bundle['kind']}: {bundle['identifier']} "
+                     f"({bundle['path']} · {bundle['key']})")
     if report["limitations"]:
         lines.extend(f"- {item}" for item in report["limitations"])
     else:

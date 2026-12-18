@@ -38,6 +38,33 @@ class IOS27ReviewTests(unittest.TestCase):
     def scan(self, root, archive=None):
         return run_scan(ScanContext(root, False, [], archive))
 
+    def test_authored_and_archived_bundle_ids_stay_separate_in_each_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "app.json").write_text(json.dumps({"expo": {
+                "ios": {"bundleIdentifier": "org.example.notes"},
+                "plugins": ["plain-plugin", ["share", {"extensionBundleIdentifier": "org.example.notes.share",
+                                                      "private": "do-not-export"}],
+                            ["dynamic", {"extensionBundleIdentifier": "$(PRODUCT_BUNDLE_IDENTIFIER).widget"}],
+                            ["invalid", {"extensionBundleIdentifier": "<unsafe>"}]],
+            }}))
+            archive = self.archive(root, self.valid_build(CFBundleIdentifier="org.example.notes"), {
+                "Payload/Sample.app/PlugIns/Share.appex/Info.plist":
+                    self.valid_build(CFBundleIdentifier="org.example.notes.beta-share")})
+            report = self.scan(root, archive)
+            rows = report["project"]["bundle_identifiers"]
+            self.assertEqual(len(rows), 4)
+            self.assertEqual(report["project"]["targets"], [])
+            ids = {(r["source"], r["kind"]): r["identifier"] for r in rows}
+            self.assertEqual("org.example.notes.share", ids["authored", "extension"])
+            self.assertEqual("org.example.notes.beta-share", ids["archive", "extension"])
+            for view in (json.dumps(report), render_markdown(report), render_report_html(report)):
+                for value in ids.values():
+                    self.assertIn(value, view)
+                self.assertIn("plugins[1][1].extensionBundleIdentifier", view)
+                self.assertNotIn("do-not-export", view)
+                self.assertNotIn("$(PRODUCT_BUNDLE_IDENTIFIER)", view)
+
     def test_archive_sdk_and_deployment_gates_have_bundle_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -63,6 +90,9 @@ class IOS27ReviewTests(unittest.TestCase):
             rows = {(r["bundle_kind"], r["key"]): r for r in report["platform_review"]["build_evidence"]
                     if r["kind"] == "archive"}
             self.assertEqual(len(rows), 6)
+            missing = report["project"]["bundle_identifiers"]
+            self.assertEqual({"app", "extension"}, {row["kind"] for row in missing})
+            self.assertTrue(all(row["identifier"].startswith("MANUAL CHECK") for row in missing))
             self.assertEqual(rows["extension", "DTXcode"]["comparison"], "unresolved")
             self.assertEqual(rows["extension", "DTSDKName"]["comparison"], "meets_minimum")
             self.assertEqual(rows["app", "MinimumOSVersion"]["comparison"], "below_minimum")
