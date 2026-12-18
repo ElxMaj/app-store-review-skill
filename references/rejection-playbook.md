@@ -9,7 +9,7 @@ Begin the recovery analysis with:
 ```text
 Mode B: Rejection recovery
 Apple's message (verbatim):
-> <copy every supplied line exactly>
+> <copy the supplied message with sensitive values replaced by [redacted]>
 
 Response classification: <exactly one of FIX, CLARIFY, APPEAL, REQUEST INTERPRETATION>
 ```
@@ -129,7 +129,7 @@ Choose when the feature exists but Apple could not find, access, or understand i
 Provide:
 
 - numbered tap path using exact screen and control names
-- working credentials and codes
+- the location of the demo sign-in instructions in App Store Connect, using `[demo account]` in the draft. Never request, retrieve or repeat a password, token or one-time code.
 - region or hardware setup
 - a short screenshot sequence or recording when it reduces search cost
 

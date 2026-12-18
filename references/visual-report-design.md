@@ -20,9 +20,9 @@ The visual language should feel at home beside Apple documentation:
 
 Do not copy App Store Connect or use Apple logos, product artwork, or proprietary interface chrome. The report is independent.
 
-## Applying the Apple design skill
+## Interaction principles
 
-Use the `apple-design` principles as decisions, not decoration:
+Apply these principles to the report.
 
 - Purpose: every element must help someone understand the release decision or act on evidence.
 - Agency: proposed fixes remain clearly separated and require the developer's approval.
@@ -90,7 +90,7 @@ Keep scope and counts compact. Give findings the most space. Place evidence besi
 
 The default report has no animation. It is a document people scan repeatedly, so motion would slow reading without explaining state.
 
-If a future interactive control genuinely needs motion, load `apple-design` from `emilkowalski/skills` and follow its rules: respond immediately, animate from the current state, keep motion interruptible, preserve spatial consistency, and provide a reduced-motion equivalent. Animate only `transform` and `opacity` unless the interaction requires a different property.
+If a control needs motion, respond immediately, animate from the current state, support interruption and provide a reduced-motion equivalent. Animate only `transform` and `opacity` unless the interaction requires a different property.
 
 ## Accessibility
 
@@ -150,8 +150,3 @@ Apple-design sources verified 2026-09-03:
 - Apple feedback guidance: `https://developer.apple.com/design/human-interface-guidelines/feedback`
 - Apple haptics guidance: `https://developer.apple.com/design/human-interface-guidelines/playing-haptics`
 - Apple accessibility guidance: `https://developer.apple.com/design/human-interface-guidelines/accessibility`
-
-Additional visual sources last verified 2026-07-17:
-
-- Emil design engineering skill: `https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng`
-- Luke Web Design free premium workflow: `https://lukewebdesign.com/free-guide`

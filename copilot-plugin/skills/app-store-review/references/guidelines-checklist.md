@@ -59,7 +59,7 @@ Do not report `ITMS-91053` unless the user supplied that upload error or the arc
 ## 2. Guideline 2.1, app completeness
 
 - [ ] `BLOCKER`, `OFFICIAL`: The submitted build launches and the core flow completes without a crash.
-- [ ] `BLOCKER`, `OFFICIAL`: Login-required apps include working demo credentials, setup steps, and any one-time codes Apple needs.
+- [ ] `BLOCKER`, `OFFICIAL`: Reviewers can access login-required features using the setup provided in App Store Connect. Check whether MFA blocks the demo path. Record access status only, with placeholders for sensitive fields.
 - [ ] `BLOCKER`, `OFFICIAL`: There is no reachable placeholder content, sample content presented as real, unfinished primary flow, or disabled control that appears functional.
 - [ ] `WARNING`, `OFFICIAL`: Network errors, empty responses, revoked permissions, and expired sessions lead to a useful recovery path rather than a blank screen.
 - [ ] `WARNING`, `OFFICIAL`: Region restrictions, hardware dependencies, and uncommon setup are explained in App Review Information with an operable review path.
