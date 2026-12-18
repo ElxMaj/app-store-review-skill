@@ -232,8 +232,10 @@ Product page: <GRADE>
    Verify: <observable outcome>
 
 ## Unverified surfaces
-<screens, archive, metadata, provenance, or comparisons still needed>
+<one UNVERIFIED row per missing artifact, the conclusion it limits and how to verify it>
 ```
+
+Separate missing archive access, binary asset matching, device accessibility tests and competitor research. A developer statement or screenshot cannot settle all four.
 
 For each intervention choose one effort estimate based on its smallest testable scope. Use S for a local edit, M for a change across a flow, or L for a new capability. State any dependency separately.
 

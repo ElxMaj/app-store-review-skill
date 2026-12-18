@@ -345,7 +345,7 @@ def collect_platform_review(ctx: Any, archive: ArchiveEvidence) -> Dict[str, Any
 
     ctx.add_manual("ASR-MANUAL-DEPLOYMENT", "Verify supported OS and per-target build settings",
                    "Authored settings, a compiler language mode, and SDKROOT alone do not establish the submitted toolchain or every executable bundle's minimum OS.",
-                   "Compare Release settings, resolved Expo/native output, and every app/extension archive plist with the dated SDK 26 / Xcode 26 / deployment iOS 13 requirements; test the oldest OS you advertise.")
+                   "Compare each target with the dated upload minimums. Separately check the selected Xcode version’s Deployment Targets column at https://developer.apple.com/xcode/system-requirements and test the oldest supported OS.")
     ctx.add_manual("ASR-MANUAL-IOS27-RUNTIME", "Run the iOS 27 compatibility matrix",
                    "No runtime test was executed by this read-only scanner. SDK linking, OS version, device capability, region, and language are independent.",
                    "Test the exact candidate on iOS/iPadOS 27, supported older OSes, AI-capable and other supported hardware, accessibility settings, and release-specific failure states; track 27.1 Duo and 27.2 beta separately.")

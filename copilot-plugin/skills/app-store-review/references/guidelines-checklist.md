@@ -123,6 +123,8 @@ screenshot and preview assets. Local Fastlane files do not prove storefront stat
 
 ### Minimum functionality and templates
 
+For a single-purpose app, walk through the supplied flow even when no executable is available. Identify the first action, interruption and recovery, completion, persisted result and why someone returns. Name one way to test each uncertain transition. Under 4.2 assess utility. Under 4.3(b) compare what the user actually achieves with a standard alternative. A useful workflow can still lack distinction. Mark competitor comparisons and device behavior unverified until demonstrated.
+
 - [ ] `WARNING`, `OFFICIAL`: The app provides lasting utility or entertainment beyond a repackaged website, marketing page, or thin content shell.
 - [ ] `BLOCKER`, `OFFICIAL`: An app created from a commercialized template or app-generation service is submitted by an eligible content provider and meets Guideline 4.2.6.
 - [ ] `WARNING`, `OFFICIAL`: Generated or starter-kit code does not leave the product indistinguishable in purpose, assets, flow, and metadata.
