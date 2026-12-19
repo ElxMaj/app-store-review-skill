@@ -71,7 +71,9 @@ the exact field and phrase, then give a field-by-field remedy.
 2. Check what each storefront actually displays when translations are missing.
    Trace the fallback subtitle **and** inherited product-page assets, including
    text in screenshots and previews on default and custom pages. Preview and
-   save the corrected variants. List any uninspected locales or assets as manual.
+   save the corrected variants. Asset inspection is part of verification even
+   when a subtitle is the only cited field. Mark any inaccessible storefront,
+   localization or asset as a remaining manual check.
 3. Explain the description separately in the answer. Accurate, relevant
    price-change information can appear in the description when appropriate.
    Verify the product, dates, currency and storefront first. Avoid stale claims,
@@ -240,9 +242,9 @@ from any attachments already available.
 > - [Documented behavior] addresses [specific task].
 > - [What the evidence does and does not establish about that task.]
 >
-> Supporting materials for the next submission
-> - Annotated screenshots of [existing screen and result]
-> - A recording showing [documented action and outcome]
+> Supporting evidence for review
+> - [Available or proposed] Annotated screenshots of [existing screen and result]
+> - [Available or proposed] Recording showing [documented action and outcome]
 >
 > We will revisit [overlapping workflow] before resubmitting. Is there another
 > part of the experience you would like us to address?

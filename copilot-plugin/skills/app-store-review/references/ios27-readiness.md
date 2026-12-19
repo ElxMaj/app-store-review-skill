@@ -54,7 +54,9 @@ Do not require optional adoption of Siri, Foundation Models, Core AI, widgets, g
 
 `OFFICIAL`: iOS 27 expands Foundation Models with image input, system-backed tools, model-provider abstraction, and dynamic profiles. [Foundation Models update](https://developer.apple.com/videos/play/wwdc2026/241/)
 
-`MANUAL CHECK`, `INFERENCE`: Assess each claim independently. For a privacy claim trace the actual route, payload and recipient. For a universal availability claim require a hardware, language, region and connectivity matrix with the unavailable path tested. Cite supplied versus measured evidence. Give narrower copy to use only after verification, and check localized header and search artwork for the same promise. Build a provider-and-data map for every profile and fallback:
+`MANUAL CHECK`, `INFERENCE`: Assess each claim independently. For a privacy claim trace the actual route, payload and recipient. For a universal availability claim require a hardware, language, region and connectivity matrix with the unavailable path tested. Cite supplied versus measured evidence. Give narrower copy to use only after verification, and check localized header and search artwork for the same promise. For unknown fallback behavior, record the missing evidence and a test. Force the primary provider offline, decline permission and verify that no personal data reaches an unapproved recipient. Repeat with permission and verify the disclosed recipient and payload. Document actual observations separately from proposed tests.
+
+Build a provider-and-data map for every profile and fallback:
 
 | Route | Review evidence |
 |---|---|

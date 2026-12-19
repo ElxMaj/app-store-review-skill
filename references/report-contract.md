@@ -1,6 +1,6 @@
 # Report contract
 
-Use this contract for final audit reports and scanner output.
+Use this contract for final audit reports and scanner output. A scanner result is intermediate evidence. The final report includes reviewer judgment and a grouped fix plan even if no blockers were found. For a Markdown-only audit, include the platform verification status, test status, per-target conclusions and remaining manual checks in that file.
 
 ## Markdown
 
@@ -77,7 +77,7 @@ Emit UTF-8 JSON with this top-level shape:
   "limitations": [],
   "scanner": {
     "name": "app_store_review_scan",
-    "version": "2.1.6"
+    "version": "2.1.7"
   }
 }
 ```
