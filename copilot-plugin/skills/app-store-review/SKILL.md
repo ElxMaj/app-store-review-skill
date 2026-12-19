@@ -83,7 +83,7 @@ List each app and extension by exact bundle ID and source. Compare generated set
 
 Use the [dated sources](references/ios27-sources.md) for the applicable release channel. Compare each bundle's SDK, Xcode and minimum OS with the upload requirements. Scope upload blockers to the inspected artifact. Separate linked-SDK gates, toolchain support, runtime tests and future requirements.
 
-Answer adoption questions directly. Trace the core workflow from first action to repeat value under 4.2 and 4.3. For AI claims, trace each provider and fallback. If personal data could reach a third party, name the recipient, payload and point of disclosure. Require explicit permission before transfer and a test showing no request on refusal or revocation. Keep hypothetical routes conditional. Test device eligibility separately.
+Answer adoption questions directly. State separately whether a capability is required, whether this build uses it, and which review obligations still apply. Adopting optional APIs does not establish compliance. Trace the core workflow from first action to repeat value under 4.2 and 4.3. For AI claims, trace each provider and fallback. If personal data could reach a third party, name the recipient, payload and point of disclosure. Require explicit permission before transfer and a test showing no request on refusal or revocation. Keep hypothetical routes conditional. Test device eligibility separately.
 
 ## Mode A: Pre-submission audit
 
@@ -110,6 +110,8 @@ Set `FINAL_JSON` and `FINAL_HTML` to the requested output paths. Use the [render
 ```bash
 python3 -B "$SKILL_ROOT/scripts/render_app_store_report.py" "$FINAL_JSON" --output "$FINAL_HTML"
 ```
+
+For an archive review, pipe the original scanner command with the same arguments into the renderer with `--verify-scan` before writing HTML. This checks that the reviewed JSON still contains the original observations. See the report contract for the pipeline and its limits.
 
 Check wrapping at 390 and 1440 px, keyboard order, contrast, light/dark mode and print. Mark unreviewed output preliminary. End the Markdown handoff with this block.
 

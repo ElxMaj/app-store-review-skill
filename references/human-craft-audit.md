@@ -14,7 +14,7 @@ When only a product description is supplied, complete the audit instead of stopp
 
 ## Evidence grades
 
-Grade every dimension. For a mixed dimension, specify which evidence supports the grade and label untested parts separately. A documented color-only indicator can support a visual risk finding while device accessibility remains `UNVERIFIED`.
+Grade every dimension. Distinguish what the brief describes, what a supplied capture shows and what was personally tested. Reserve claims of a confirmed accessibility failure for observed behavior under the relevant settings. For a mixed dimension, specify which evidence supports the grade and label untested parts separately. A documented color-only indicator can support a visual risk finding while device accessibility remains `UNVERIFIED`.
 
 - `DISTINCT`: specific, coherent evidence makes the product hard to confuse with a generic category entry.
 - `CREDIBLE`: complete and intentional, with some generic surfaces that do not erase the product's value.
