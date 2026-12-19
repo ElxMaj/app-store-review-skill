@@ -238,24 +238,20 @@ what needs to change. It supplies **no evidence** that a fix has shipped.
 | Metadata correction requested, live edit unverified | Thank the reviewer and acknowledge the exact field and concern in the present tense. Keep the edit checklist outside the reply. Do not promise a change, claim completion or ask for another review yet. |
 | Change verified | Identify the corrected field or build and how to reproduce the result. Request re-review of that specific change. |
 
-For a product distinction concern, include a short evidence list **inside the
-draft**. Ground it in the current submission. When no files were provided, use
-an inline comparison and list the specific evidence to prepare separately
-from any attachments already available. When no files are attached, an offer
-can be as simple as “We can provide a screen recording showing [verified
-action] through [visible result] if useful.” State what that would establish.
-Avoid claiming it proves originality or that a future change already exists.
+For a product distinction concern, put a concise evidence list in the
+sendable reply. The developer needs to know which supporting files to prepare
+even when the current decision is to fix the product. Keep planned features
+in the analysis. Distinguish files actually supplied from evidence on offer.
 
 > Hello App Review Team, thank you for reviewing [version and build]. We understand
 > your concern about [specific overlap in Apple's message].
 >
-> Evidence from the submitted build
-> - [Documented behavior] addresses [specific task].
-> - [What the evidence does and does not establish about that task.]
+> [Documented behavior] helps [audience] do [specific task]. [Acknowledge
+> the remaining gap without claiming this proves distinctiveness.]
 >
-> Supporting evidence for review
-> - [Available or proposed] Annotated screenshots of [existing screen and result]
-> - [Available or proposed] Recording showing [documented action and outcome]
+> Supporting materials we can provide on request
+> - Annotated screenshots of [current screen] showing [observable detail]
+> - A screen recording from [verified starting point] to [visible outcome]
 >
 > Is there a specific part of [overlapping workflow] you would like us to clarify?
 
@@ -268,8 +264,8 @@ lineage. Attribute developer statements in the analysis.
 For metadata edits, return **one** draft. Use the cited phrase, field and
 instruction. If the record contains only the rejection, acknowledge it in the
 present tense. For example, “Thank you for identifying ‘[cited phrase]’ in the
-subtitle. We understand that the subtitle must omit pricing references. The
-correction applies to the affected localizations.” Describe the proposed edits
+subtitle. We understand that this wording describes the price of the service
+and that the subtitle must describe the app without pricing references.” Describe the proposed edits
 and verification steps in the analysis. Request re-review only after the record
 confirms the saved change. Keep unaffected localizations unchanged. Moving a
 claim to the description is optional and depends on accuracy and relevance.

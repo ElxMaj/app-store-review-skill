@@ -136,6 +136,34 @@ class IOS27ReviewTests(unittest.TestCase):
             self.assertFalse(any(item["severity"] == "blocker" for item in report["findings"]))
             self.assertEqual(26, report["platform_review"]["submission_requirements"]["sdk_major"]["minimum"])
 
+    def test_toolchain_deployment_floor_is_separate_for_each_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.project(root)
+            widget = self.valid_build(DTXcode="2600", MinimumOSVersion="14.0")
+            extra = {"Payload/Sample.app/PlugIns/Widget.appex/Info.plist": widget}
+            report = self.scan(root, self.archive(root, self.valid_build(), extra))
+            rows = {r["bundle_kind"]: r for r in report["platform_review"]["build_evidence"]
+                    if r["kind"] == "archive" and r["key"] == "MinimumOSVersion"}
+            self.assertEqual("meets_minimum", rows["extension"]["comparison"])
+            self.assertEqual("below_floor", rows["extension"]["toolchain_floor"]["status"])
+            self.assertEqual("meets_floor", rows["app"]["toolchain_floor"]["status"])
+            self.assertFalse(any(f["severity"] == "blocker" for f in report["findings"]))
+            for rendered in (render_markdown(report), render_report_html(report)):
+                self.assertIn("Xcode 26 deployment floor: iOS 15 (below floor)", rendered)
+                self.assertIn("Xcode 27 deployment floor: iOS 15 (meets floor)", rendered)
+
+    def test_unknown_toolchain_or_target_has_no_inferred_floor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.project(root)
+            for change in (dict(DTXcode="2800"), dict(MinimumOSVersion="$(TARGET)"), dict(DTXcode="")):
+                with self.subTest(change=change):
+                    report = self.scan(root, self.archive(root, self.valid_build(**change)))
+                    row = next(r for r in report["platform_review"]["build_evidence"]
+                               if r["kind"] == "archive" and r["key"] == "MinimumOSVersion")
+                    self.assertEqual({"status": "unresolved"}, row["toolchain_floor"])
+
     def test_authored_settings_do_not_become_archive_blockers(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
