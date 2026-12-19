@@ -145,6 +145,30 @@ class VisualReportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "technologies"):
                 verify_scan_evidence(scan, reviewed)
 
+    def test_reviewed_technology_conclusion_needs_a_reason_and_located_evidence(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            scan = run_scan(ScanContext(Path(temporary), False, [], None))
+            for status in ("verified", "not_applicable"):
+                with self.subTest(status=status):
+                    reviewed = json.loads(json.dumps(scan))
+                    row = reviewed["platform_review"]["technologies"][0]
+                    self.assertEqual(row["status"], "not_detected")
+                    row["status"] = status
+                    with self.assertRaisesRegex(ValueError, "technologies"):
+                        verify_scan_evidence(scan, reviewed)
+                    row.update(evidence=[{"path": "tests/device.md"}], evidence_total=1)
+                    with self.assertRaisesRegex(ValueError, "technologies"):
+                        verify_scan_evidence(scan, reviewed)
+                    row["reason"] = "Review of <device matrix>"
+                    verify_scan_evidence(scan, reviewed)
+                    self.assertIn("Review of &lt;device matrix&gt;", render_report_html(reviewed))
+                    row["evidence"] = [{"path": " "}]
+                    with self.assertRaisesRegex(ValueError, "technologies"):
+                        verify_scan_evidence(scan, reviewed)
+                    row["status"] = "pass"
+                    with self.assertRaisesRegex(ValueError, "technologies"):
+                        verify_scan_evidence(scan, reviewed)
+
     def test_archive_review_cannot_silently_replace_a_dated_minimum(self):
         with tempfile.TemporaryDirectory() as temporary:
             scan = run_scan(ScanContext(Path(temporary), False, [], None))

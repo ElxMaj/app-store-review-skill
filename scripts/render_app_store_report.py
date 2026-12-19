@@ -539,11 +539,12 @@ def render_platform_review(report: Mapping[str, Any]) -> str:
             undetected.append(escape(item.get("title")))
             continue
         locations = ", ".join(evidence_location(evidence) for evidence in as_list(item.get("evidence")) if isinstance(evidence, Mapping))
+        reason = f'<p>{escape(item["reason"])}</p>' if item.get("reason") else ""
         technology_rows.append(
             '<article class="manual-card"><span class="grade">'
             f'{escape(str(item.get("status", "manual")).replace("_", " "))}</span><div class="row-copy">'
             f'<h3>{escape(item.get("title"))}</h3><p>{escape(item.get("verification"))}</p>'
-            f'<p class="mono">{escape(locations, "No source location supplied")}</p></div></article>'
+            f'{reason}<p class="mono">{escape(locations, "No source location supplied")}</p></div></article>'
         )
     additional = ""
     if undetected:
@@ -952,7 +953,8 @@ def verify_scan_evidence(scan: Mapping[str, Any], report: Mapping[str, Any]) -> 
         return Counter(json.dumps([row.get(k) for k in fields], sort_keys=True) for row in rows)
 
     for collection, fields in (
-        ("build_evidence", ("kind", "bundle_kind", "evidence", "key", "version", "launch_keys_present")),
+        ("build_evidence", ("kind", "bundle_kind", "evidence", "key", "version", "launch_keys_present",
+                            "requirement", "comparison", "toolchain_floor")),
         ("release_watchlist", ("id",)),
     ):
         before = observations(original, collection, fields)
@@ -975,6 +977,15 @@ def verify_scan_evidence(scan: Mapping[str, Any], report: Mapping[str, Any]) -> 
             if (not isinstance(items, list) or type(total) is not int or type(omitted) is not int
                     or omitted < 0 or total != len(items) + omitted):
                 raise ValueError("Inconsistent technologies evidence counts.")
+            status = row.get("status")
+            if status not in ("manual", "not_detected", "verified", "not_applicable"):
+                raise ValueError("Invalid technologies status.")
+            if status in ("verified", "not_applicable"):
+                reason = row.get("reason")
+                located = any(isinstance(item, dict) and isinstance(item.get("path"), str)
+                              and item["path"].strip() for item in items)
+                if not located or not isinstance(reason, str) or not reason.strip():
+                    raise ValueError("Reviewed technologies need an evidence path and a reason.")
             result[key] = (Counter(json.dumps(item, sort_keys=True) for item in items), total)
         return result
 

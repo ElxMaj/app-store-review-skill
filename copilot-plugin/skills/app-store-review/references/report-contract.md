@@ -74,7 +74,7 @@ python3 -B "$SKILL_ROOT/scripts/app_store_review_scan.py" "$PROJECT" --archive "
   python3 -B "$SKILL_ROOT/scripts/render_app_store_report.py" "$FINAL_JSON" --verify-scan --output "$FINAL_HTML"
 ```
 
-Keep the original dated minimums in `submission_requirements`. Record newer policy separately, with its source and effect on the verdict. The check compares these original rules, build values, source locations, launch keys, technology
+Keep the original dated minimums in `submission_requirements`. Record newer policy separately, with its source and effect on the verdict. The check compares these original rules, build values, upload comparisons, toolchain floors, source locations, launch keys, technology
 observations and watchlist IDs, allowing reordered rows and additional evidence.
 It requires explicit runtime and policy statuses. It cannot verify the truth of
 a runtime claim or judge a policy decision. If it fails, check the candidate and
@@ -116,7 +116,7 @@ Emit UTF-8 JSON with this top-level shape:
   "limitations": [],
   "scanner": {
     "name": "app_store_review_scan",
-    "version": "2.1.19"
+    "version": "2.1.20"
   }
 }
 ```
@@ -195,7 +195,7 @@ range. Investigate `below_floor` against the CI log and Deployment Targets colum
 for the exact release. A lower-bound match alone cannot confirm full support.
 Keep an unresolved value manual and never infer it from another bundle.
 
-A declared key still needs resource verification. Keep the scene lifecycle
+Assess launch keys on the app SDK row only. Omit the launch column for extensions. A declared key still needs resource verification. Keep the scene lifecycle
 check manual until tested, even after fixing a missing launch declaration.
 
 Build evidence distinguishes `authored` from `archive` values. Versions are
@@ -205,8 +205,9 @@ linked SDK, and runtime test OS are separate facts. An extension's own plist
 cannot be replaced by its parent app's metadata.
 
 Technology statuses from the scanner are `manual` or `not_detected`. A reviewed
-report may use `verified` or `not_applicable` with supporting evidence and a
-reason. Missing source signals never establish a pass or non-applicability.
+report may use `verified` or `not_applicable` with a nonempty `reason` and an
+entry in `evidence` whose `path` locates the supporting record. The verifier checks
+that both are present. Read the record to decide whether it supports that conclusion. Missing source signals never establish a pass or non-applicability.
 Keep each technology's evidence count and display cap, and retain baseline design,
 adaptivity, runtime, product-page, and archive checks even when no feature is
 detected. See [ios27-readiness.md](ios27-readiness.md) for future and beta items.

@@ -26,7 +26,7 @@ from render_app_store_report import archive_tables, render_report_html
 from ios_platform_review import ArchiveEvidence, collect_platform_review, read_archive
 
 
-VERSION = "2.1.19"
+VERSION = "2.1.20"
 POLICY_VERIFIED_AT = "2026-10-09"
 
 DEFAULT_IGNORED_DIRS = {
@@ -1503,6 +1503,8 @@ def render_markdown(report: Dict[str, Any]) -> str:
                 lines.append(f"  {item['assessment']}")
         for item in platform["technologies"]:
             lines.append(f"- {item['title']}: {item['status']}")
+            if item.get("reason"):
+                lines.append(f"  {item['reason']}")
             if item["status"] == "manual":
                 lines.append(f"  Verify: {item['verification']}")
         watchlist = platform.get("release_watchlist", [])
