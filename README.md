@@ -64,6 +64,10 @@ Omit `--archive` for a source-only scan. The command writes preliminary Markdown
 
 Live storefront state, signing, reviewer access and runtime behavior require separate evidence. Pricing phrases use English rules. The [source register](references/evidence-policy.md) records verification dates. Recheck changing requirements against [Apple’s guidelines](https://developer.apple.com/app-store/review/guidelines/).
 
+## Evaluation
+
+[Seven scenarios](evals/) test how the skill handles release decisions, design reviews and rejection replies. [Tessl results on GitHub](https://github.com/ElxMaj/app-store-review-skill/actions/workflows/tessl-results.yml) show the baseline and skill scores side by side. Open a run for the version and coverage. Excluded scenarios and pending scores appear as dashes.
+
 ## Contribute
 
 Report a [false positive](https://github.com/ElxMaj/app-store-review-skill/issues/new?template=false-positive.yml) or [share a redacted rejection](https://github.com/ElxMaj/app-store-review-skill/issues/new?template=rejection-case.yml). Keep customer data, credentials and signing files private. See [Contributing](CONTRIBUTING.md) for development and packaging.
