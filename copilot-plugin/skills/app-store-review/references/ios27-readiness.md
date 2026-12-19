@@ -17,7 +17,7 @@ Public Apple sources checked **2026-10-09**. Use this reference for Mode A platf
 
 Record the **linked SDK**, **Xcode/compiler**, **deployment target**, **test OS build**, **device**, **feature eligibility**, **language/region**, and **distribution channel** separately. A deployment target of 13 does not mean the binary was built with SDK 13. `SDKROOT = iphoneos` is not a version. `SWIFT_VERSION` is a language mode, not proof of the compiler version. Local Xcode is not evidence of CI's upload toolchain.
 
-Report one row per target with its own plist path and observed values. Pair the app launch-screen upload check with a separate cold-launch and scene-restoration test on that build. Cite the exact toolchain compatibility row or leave support manual.
+Report one row per target with its own plist path and observed values. For metadata alone, scope any launch-screen blocker to the inspected plist under the linked-SDK rule. Leave actual upload validation and launch behavior unverified. Confirm the same values in the signed distribution build, then pair the upload check with a separate cold-launch and scene-restoration test on that build. Cite the exact toolchain compatibility row or leave support manual.
 
 Prefer each submitted executable bundle's `DTSDKName`, `DTXcode`, and `MinimumOSVersion`, plus signed entitlements and the build log. Review app and extension targets independently. Framework and watchOS companion plists do not establish an iOS app's upload compliance. Repository settings, Podfiles, `.xcconfig`, and Expo build properties are authored evidence that needs resolution, not proof of the archive.
 
@@ -26,7 +26,9 @@ The scanner accepts an IPA, ZIP, or `.xcarchive` directory. It reads bounded pli
 `platform_review.verification_status = bundled_reference` means the scanner used this dated snapshot. It did not perform live policy verification. `runtime_test_status = not_run` means exactly that. Technology `manual` means a source signal exists; `not_detected` does not prove the feature is absent or inapplicable. Resolve applicability using product evidence, native bridges, dependencies, and the submitted build.
 
 For a feature-adoption question, give the decision first and identify the rule
-that would apply **if** the feature were used. Include a short product assessment
+that would apply **if** the feature were used. Separate the decision to adopt a capability
+from obligations the app already has. For instance, an app can skip widgets and
+still need an accessible layout and a working core flow. Include a short product assessment
 even for a metadata-only package. Trace the described first action, interruption,
 resumption, result and return visit. Give separate findings for observed utility
 and competitive distinction. Use `UNVERIFIED` where no comparison exists and

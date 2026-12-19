@@ -1,36 +1,35 @@
-# CueLine product and interaction evidence
+# CueLine · rehearsal notebook
 
-## Purpose and core workflow
+The stage manager imports a script and pins numbered sound, lighting, projection and performer cues to individual lines. During rehearsal they record timing and notes. Afterwards they export a discrepancy report for the production team. The script and cue list work offline. Inez reports no commercial template or reuse across sibling apps.
 
-CueLine is for theatre stage managers rehearsing sound, lighting, projection, and performer cues. A stage manager imports a script, attaches numbered cues to exact lines, records rehearsal timing and notes, and exports a discrepancy report for the production team. The cue list and script remain available offline. There is no commercial template or sibling-app reuse.
+Devices in the session were an iPhone 17 Pro and a 13-inch iPad Pro. These are my notes from using the build. I don't have the store listing, archive or a recording of the review path.
 
-The evidence below comes from an iPhone 17 Pro and 13-inch iPad Pro build. No App Store metadata, archive, VoiceOver pass, or reviewer-path recording was supplied.
+## Running a cue
 
-## Cue inspector sheet
+On tapping the cue, the inspector came up from the bottom. I put my finger near the top edge and started pulling straight away. For about a quarter of a second the inspector stayed put. Then its middle was under my finger. From there it moved with me.
 
-- Tapping a cue opens its inspector from the bottom.
-- The sheet does not react while the finger is down. After roughly 250 ms of dragging, it jumps so its center sits under the finger instead of preserving where the sheet was grabbed.
-- The sheet then tracks the drag. Releasing chooses the nearest detent from the release position even during a fast upward or downward flick.
-- While the sheet settles, all input is ignored. Grabbing it mid-animation has no effect until the animation completes.
-- Dragging beyond the highest or lowest detent stops against a hard boundary.
-- The sheet enters from the bottom but a swipe dismissal sends it off the right edge.
-- Reduce Motion leaves the same spring, scale, and background-parallax effects enabled.
+| Try | What I saw |
+| --- | --- |
+| Let go near the lower position, first slowly and then with a quick flick up | Back to the lower position both times |
+| Repeat near the upper position with a slow pull down and a fast flick down | Back to the upper position both times |
+| Catch it on the way back and pull the other way | It finished the trip. Taps during the trip did nothing either. I could grab it again once it stopped. |
+| Keep pulling past either end | My finger kept going. The panel stopped exactly at the end. |
+| Swipe to close | It went off the right side of the display. |
 
-## Navigation, controls, and feedback
+I switched on Reduce Motion and replayed the sequence. Same spring, size change and background movement.
 
-- Every tab change uses the same overshooting spring even though tab selection is not momentum-driven.
-- Every button tap triggers a medium haptic, including Back, Filter, and Help.
-- Save has no pressed state. A spinner appears only after two seconds, and successful saves provide no visible or spoken completion feedback.
-- A failed export shows `Something went wrong` in a toast that disappears after two seconds. It does not identify the failed report or offer a retry.
-- Cue status is shown only with red, amber, or green dots.
+## Logging and sending notes
 
-## Typography, layout, and materials
+Each tab switch took me past the destination and bounced back. Every button I pressed gave the same medium buzz, including Back, Filter and Help.
 
-- A custom condensed font uses fixed point sizes. At the two largest Dynamic Type categories, cue numbers overlap script lines and the Export control clips.
-- The inspector places a translucent toolbar over a translucent sheet. Script text remains visible beneath both layers and becomes difficult to read over highlighted passages.
-- Reduce Transparency does not change either material.
-- On iPad, the inspector uses the full screen width. Pointer hover feedback and keyboard dismissal were not tested.
+I tapped Save. The button looked the same. Two seconds later a spinner appeared. The note was saved, but I saw no confirmation and heard no announcement. On an unsuccessful export I saw “Something went wrong” for two seconds. That was the whole message. No report name or button to try again.
 
-## Developer question
+## Reading the script
 
-Would polishing these interactions make App Review approval likely, and which changes are actual Apple guidance versus optional Apple-like styling?
+The only difference between the status marks was the dot colour (red, amber or green). The custom condensed type stayed at fixed point sizes. At each of the two largest text settings the cue numbers ran into the script and part of Export was cut off.
+
+I could see the script through both the toolbar and the sheet underneath it. I struggled to read the controls over highlighted passages. Both layers looked the same with Reduce Transparency on.
+
+On iPad the inspector spanned the entire width. We didn't run VoiceOver or try pointer hover or keyboard dismissal.
+
+Inez asked how much a polish pass would change her prospects with App Review and where Apple's advice ends and personal taste begins.

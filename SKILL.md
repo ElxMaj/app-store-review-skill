@@ -132,7 +132,7 @@ Apple's message (verbatim):
 Response classification: <FIX | CLARIFY | APPEAL | REQUEST INTERPRETATION>
 ```
 
-Choose one classification. Put alternatives under `Contingencies`. For a pending fix, acknowledge the gap. In product replies, itemize supporting evidence in bullets and label any proposed attachments. For metadata, change only affected fields and locales. Identify the rejected build when supplied. Keep speculative features, anecdotes and unverified provenance out of the sendable reply. Never recommend evasion.
+Choose one classification and justify it with the decisive fact. Omit alternate strategies when the evidence settles the issue. For a pending fix, acknowledge the gap without promising future work. In product replies, itemize supporting evidence in bullets and label any proposed attachments. For metadata, change only affected fields and locales. Identify the rejected build when supplied. Keep speculative features, anecdotes and unverified provenance out of the sendable reply. Never recommend evasion.
 
 ## Mode C: Human-craft audit
 
@@ -149,7 +149,7 @@ Microcopy and states: <DISTINCT | CREDIBLE | GENERIC | HIGH RISK | UNVERIFIED>
 Product page: <DISTINCT | CREDIBLE | GENERIC | HIGH RISK | UNVERIFIED>
 ```
 
-For similarity concerns, state the policy revision date separately from your verification date. Assess 4.3(a) portfolio duplication separately from the 4.3(b) test for a meaningfully different or improved experience. Tie the verdict to the first useful outcome. Rank five interventions by product impact, each with evidence, rationale, one effort size (S, M or L) and a testable result.
+For similarity concerns, put the policy revision date in the sentence explaining what changed. Give the source verification date separately. Assess 4.3(a) portfolio duplication separately from the 4.3(b) test for a meaningfully different or improved experience. Tie the verdict to the first useful outcome. Rank five interventions by product impact, each with evidence, rationale, one effort size (S, M or L) and a testable result.
 
 ## Current-policy check
 
