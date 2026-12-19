@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app_store_review_scan import ScanContext, render_markdown, run_scan
-from render_app_store_report import render_report_html
+from render_app_store_report import render_report_html, verify_scan_evidence
 from ios_platform_review import read_archive
 
 
@@ -159,6 +159,23 @@ class IOS27ReviewTests(unittest.TestCase):
             html = render_report_html(report)
             self.assertNotIn("<img onerror=invalid>", html)
             self.assertIn("&lt;img onerror=invalid&gt;", html)
+
+    def test_review_preserves_dated_comparisons_and_separate_toolchain_result(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.project(root)
+            scan = self.scan(root, self.archive(root, self.valid_build(MinimumOSVersion="12.0")))
+            for key, replacement in (("requirement", "sdk_major"), ("comparison", "meets_minimum"),
+                                     ("toolchain_floor", {"status": "meets_floor"})):
+                with self.subTest(key=key):
+                    reviewed = json.loads(json.dumps(scan))
+                    rows = reviewed["platform_review"]["build_evidence"]
+                    rows.reverse()
+                    verify_scan_evidence(scan, reviewed)
+                    row = next(r for r in rows if r["kind"] == "archive" and r["key"] == "MinimumOSVersion")
+                    row[key] = replacement
+                    with self.assertRaisesRegex(ValueError, "build_evidence"):
+                        verify_scan_evidence(scan, reviewed)
 
     def test_toolchain_deployment_floor_is_separate_for_each_target(self):
         with tempfile.TemporaryDirectory() as tmp:
