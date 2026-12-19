@@ -26,7 +26,7 @@ from render_app_store_report import archive_tables, render_report_html
 from ios_platform_review import ArchiveEvidence, collect_platform_review, read_archive
 
 
-VERSION = "2.1.20"
+VERSION = "2.1.21"
 POLICY_VERIFIED_AT = "2026-10-09"
 
 DEFAULT_IGNORED_DIRS = {
@@ -51,6 +51,20 @@ DEFAULT_IGNORED_DIRS = {
 }
 
 DEPENDENCY_DIRS = {"Pods", "node_modules", ".build", "Carthage", "vendor"}
+
+# These exclusions apply even when dependency scanning is enabled.
+PRIVATE_DIRS = {".aws", ".gnupg", ".ssh", ".secrets", "review_information"}
+PRIVATE_SUFFIXES = {".pem", ".p8", ".p12", ".pfx", ".key", ".jks", ".keystore", ".keychain-db"}
+
+
+def private_input(path: Path) -> bool:
+    name = path.name.casefold()
+    return (any(part.casefold() in PRIVATE_DIRS for part in path.parts)
+            or path.suffix.casefold() in PRIVATE_SUFFIXES
+            or name in {".netrc", ".npmrc", ".env", "id_rsa", "id_ed25519"}
+            or name.startswith(".env.")
+            or name.split(".", 1)[0] in {"credentials", "secrets", "demo_password", "demo_user"})
+
 
 TEXT_SUFFIXES = {
     ".c",
@@ -303,6 +317,8 @@ def parse_metadata_spec(value: str, root: Path) -> MetadataInput:
     if not path.is_absolute():
         path = root / path
     path = path.resolve()
+    if private_input(path):
+        raise ValueError("Provide a sanitized metadata file outside credential stores.")
     if not path.exists():
         raise ValueError(f"metadata file does not exist: {path}")
     if not path.is_file():
@@ -319,6 +335,8 @@ def collect_metadata_inputs(ctx: ScanContext) -> None:
     discovered: List[MetadataInput] = []
     resolved_roots = sorted({path.expanduser().resolve() for path in roots}, key=lambda path: path.as_posix())
     for metadata_root in resolved_roots:
+        if any(part.casefold() in PRIVATE_DIRS for part in metadata_root.parts):
+            raise ValueError("Provide sanitized metadata outside credential stores.")
         if not metadata_root.exists():
             raise ValueError(f"metadata root does not exist: {metadata_root}")
         if not metadata_root.is_dir():
@@ -329,7 +347,7 @@ def collect_metadata_inputs(ctx: ScanContext) -> None:
                 for path in metadata_root.iterdir()
                 if path.is_dir()
                 and not path.is_symlink()
-                and path.name != "review_information"
+                and path.name.casefold() not in PRIVATE_DIRS
                 and SAFE_LOCALE_PATTERN.fullmatch(path.name)
             ),
             key=lambda path: path.name,
@@ -515,12 +533,12 @@ def walk_files(root: Path, include_dependencies: bool = False) -> Iterable[Path]
         directories[:] = [
             name
             for name in directories
-            if name not in ignored and not name.endswith(".xcarchive")
+            if name not in ignored and name.casefold() not in PRIVATE_DIRS and not name.endswith(".xcarchive")
         ]
         current_path = Path(current)
         for filename in filenames:
             path = current_path / filename
-            if not path.is_symlink() and path.is_file():
+            if not private_input(path) and not path.is_symlink() and path.is_file():
                 yield path
 
 
@@ -556,6 +574,7 @@ def is_test_path(relative: str) -> bool:
 
 
 def load_files(ctx: ScanContext) -> None:
+    ctx.limitations.append("Source discovery excludes common credential files and review_information directories by name. Use sanitized inputs. Other filenames and embedded values are not screened for secrets.")
     ctx.files = sorted(walk_files(ctx.root, ctx.include_dependencies))
     for path in ctx.files:
         if path.suffix.lower() not in TEXT_SUFFIXES and path.name not in {
