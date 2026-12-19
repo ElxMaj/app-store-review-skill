@@ -60,7 +60,18 @@ Do not require optional adoption of Siri, Foundation Models, Core AI, widgets, g
 
 `MANUAL CHECK`, `INFERENCE`: Assess each claim independently. For a privacy claim trace the actual route, payload and recipient. For a universal availability claim require a hardware, language, region and connectivity matrix with the unavailable path tested. Cite supplied versus measured evidence. Give narrower copy to use only after verification, and check localized header and search artwork for the same promise. For unknown fallback behavior, record the missing evidence and a test. Force the primary provider offline, decline permission and verify that no personal data reaches an unapproved recipient. Repeat with permission and verify the disclosed recipient and payload. Document actual observations separately from proposed tests.
 
-Build a provider-and-data map for every profile and fallback:
+For every profile and fallback, report one row per recipient. Include the
+trigger, data fields, consent state at first transfer, refusal behavior and
+evidence. Separate known routes from candidates requiring inspection.
+
+Use a synthetic record to test a provider switch. Simulate a failure on the
+primary route. Inspect the destination and request timing with permission
+unset, denied, granted and then revoked. A queued retry must respect the new
+choice. Check that the original record stays available after declining. Record
+only the outcome and redacted field names. Without a captured test, supply
+these as acceptance steps and keep the result manual.
+
+Map each path using the evidence below.
 
 | Route | Review evidence |
 |---|---|

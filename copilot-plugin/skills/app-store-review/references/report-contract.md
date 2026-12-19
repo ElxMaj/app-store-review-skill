@@ -31,6 +31,16 @@ Order sections as follows:
 
 Group the plan by confirmed fixes, evidence to collect before deciding, and optional improvements. In each applicable group, identify the affected target or locale, the change or check, and the observable result needed to close it. When no blocker exists, lead with the remaining release checks. Keep implementation subject to approval.
 
+For multi-format handoffs, reconcile the finished files against the scan:
+
+1. Match each target by bundle ID and plist path. Check values, effective dates
+   and toolchain limits against that target's original rows.
+2. Match findings by ID and scope. Explain any reclassification in the evidence,
+   then reconcile counts and the verdict. Every blocker needs a closing test.
+3. Compare policy source status, untested paths and release channels across
+   formats. Use actual status fields in JSON. Reopen the rendered report and
+   check a failed comparison and a manual item when present.
+
 Each finding uses:
 
 ```text
@@ -79,7 +89,7 @@ Emit UTF-8 JSON with this top-level shape:
   "limitations": [],
   "scanner": {
     "name": "app_store_review_scan",
-    "version": "2.1.11"
+    "version": "2.1.12"
   }
 }
 ```

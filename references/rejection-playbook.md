@@ -262,11 +262,13 @@ without evidence. A private repository or first submission cannot establish
 lineage. Attribute developer statements in the analysis.
 
 For metadata edits, return **one** draft. Use the cited phrase, field and
-instruction. If the record contains only the rejection, acknowledge it in the
-present tense. For example, “Thank you for identifying ‘[cited phrase]’ in the
-subtitle. We understand that this wording describes the price of the service
-and that the subtitle must describe the app without pricing references.” Describe the proposed edits
-and verification steps in the analysis. Request re-review only after the record
+instruction. If the record contains only the rejection, state the remedy
+in the present tense. Name the words to remove and the function that remains.
+For example, “Thank you for flagging ‘Free weekly recipes’ in the subtitle.
+We understand the required correction is to remove ‘Free’ and describe the
+weekly recipes without a price claim.” Adapt the example to the actual case.
+Use the supplied text directly, omit missing details and remove all template
+brackets. Give the locale checks and verification steps in the analysis. Request re-review only after the record
 confirms the saved change. Keep unaffected localizations unchanged. Moving a
 claim to the description is optional and depends on accuracy and relevance.
 Omit unknown build, locale and attachment details.
