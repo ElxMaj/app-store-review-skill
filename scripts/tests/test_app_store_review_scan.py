@@ -61,6 +61,27 @@ def write_fastlane_metadata(root: Path, locale: str, filename: str, text: str) -
 
 
 class ScannerTests(unittest.TestCase):
+    def test_subtitle_rejection_without_a_rule_number_still_maps_to_same_policy(self):
+        original = (SCRIPT_DIR / "tests/fixtures/subtitle-rejection.md").read_text()
+        # The simulated correspondence keeps the evidence and omits the remedy.
+        case = SCRIPT_DIR.parent / "evals/rejection-recovery-metadata/inputs/rejection-details.md"
+        message = case.read_text()
+        claim = original.split('"')[1]
+        self.assertIn(claim, message)
+        self.assertIn("subtitle", message)
+        self.assertNotRegex(message, r"(?i)2\.3\.7|remove all references|price changes|description")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_fastlane_metadata(root, "en-US", "subtitle.txt", claim)
+            write_fastlane_metadata(root, "fr-FR", "subtitle.txt", "Alertes emploi")
+            report = scan(root)
+            matches = [f for f in report["findings"] if f["id"] == "ASR-METADATA-PRICE-237"]
+            self.assertEqual(1, len(matches))
+            self.assertIn("Guideline " + matches[0]["guideline"], original)
+            self.assertEqual("blocker", matches[0]["severity"])
+            self.assertIn("locale=en-US", matches[0]["evidence"][0]["signal"])
+            self.assertNotIn(claim, json.dumps(report))
+
     def test_fastlane_metadata_price_claims(self):
         blocker_cases = (
             ("100% free", "free-claim"),
@@ -222,7 +243,7 @@ class ScannerTests(unittest.TestCase):
             report = scan(Path(temporary))
 
             self.assertEqual("2026-10-09", report["policy_verified_at"])
-            self.assertEqual("2.1.8", report["scanner"]["version"])
+            self.assertEqual("2.1.9", report["scanner"]["version"])
 
     def test_metadata_report_discloses_language_live_state_and_visual_limits(self):
         with tempfile.TemporaryDirectory() as temporary:

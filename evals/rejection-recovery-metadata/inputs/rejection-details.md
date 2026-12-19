@@ -1,13 +1,13 @@
-Guideline 2.3.7 - Performance - Accurate Metadata
+Hello,
 
-We noticed that your app's subtitle includes references to the price of your app
-or service, which is not appropriate for the subtitle.
+Thank you for submitting your app for review. We are unable to proceed with your submission at this time.
 
-Specifically, the subtitle includes "Always free job alerts".
+During our review of the information displayed on your product page, we found the following wording in the subtitle:
 
-Next Steps
+“Always free job alerts”
 
-Please remove all references to pricing from your app's subtitle.
+The reference to the cost of the service is inappropriate in this field.
 
-If you would like to advertise price changes, it would be appropriate to include
-this information in the app's description.
+If you have questions about this decision, please reply to this message in App Store Connect and let us know.
+
+App Review
