@@ -15,6 +15,8 @@ Policy verified: <live YYYY-MM-DD with sources | offline, bundled references dat
 Scope: <framework, targets, supplied metadata, archive status>
 ```
 
+Keep the handoff compact. State each finding once and refer to its ID in the plan. Use one line for an empty section. For an adoption question, lead the platform section with the decision, then summarize features without a signal together. Explain what the search covered, where it could miss use, and what would establish applicability.
+
 Order sections as follows:
 
 1. Scope and limitations
@@ -77,7 +79,7 @@ Emit UTF-8 JSON with this top-level shape:
   "limitations": [],
   "scanner": {
     "name": "app_store_review_scan",
-    "version": "2.1.9"
+    "version": "2.1.10"
   }
 }
 ```

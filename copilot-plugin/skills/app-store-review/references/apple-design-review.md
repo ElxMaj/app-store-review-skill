@@ -41,6 +41,7 @@ Walk each primary interaction on a real supported device when possible.
 - Look for visible response when contact begins, followed by commitment when the action completes. A control that appears inert until a delayed network result creates uncertainty.
 - A dragged object should track continuously with the touch or pointer and preserve the original grab offset. Flag dead time, jumps to the object's center, and feedback that appears only after release.
 - Keep feedback near the object or action it describes. Distinguish status, completion, warning, and error instead of using one generic toast for all four.
+- For a write action, follow one edit through press, progress, commit and reopening. Look for an immediate pressed state, visible work in progress, and confirmation only after persistence. Check that VoiceOver conveys completion once without moving focus. On failure, keep the edit, name what failed and offer a retry. Verify that retrying produces one saved result.
 - Check cancellation behavior. A press can normally be cancelled by moving away; a direct manipulation should not trap the person after intent changes.
 
 ### Interruptibility and momentum
