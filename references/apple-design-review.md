@@ -11,6 +11,7 @@ Apple design quality and App Review compliance overlap, but they are not the sam
 - Tag a current statement from Apple's Human Interface Guidelines, accessibility guidance, or App Review Guidelines `OFFICIAL` and link the exact page when network access is available.
 - Introduce an optional design judgment with `Craft recommendation:`. Keep any material rationale within the allowed evidence-confidence system from `references/evidence-policy.md`.
 - Treat a runtime failure as submission risk only to the degree it makes a feature broken, incomplete, misleading, inaccessible, or difficult for a reviewer to operate. Do not imply that every HIG preference is an independent rejection rule.
+- Separate an observed failure from evidence of a broken feature. A single unsuccessful request can establish poor error recovery. Before citing completeness, reproduce it under supported conditions and determine whether the user can finish the task. Record the expected result, retry outcome and remaining uncertainty.
 - Never convert polish into approval odds. Improved craft reduces observed friction; it cannot make approval likely or guaranteed.
 
 Screenshots can establish hierarchy, clipping, contrast evidence, and visible states. They cannot establish gesture tracking, velocity, interruption, haptic timing, or frame smoothness. Source can reveal intent but does not prove the shipped feel. Mark those conclusions `MANUAL CHECK` until supported by a build, device run, or supplied recording.

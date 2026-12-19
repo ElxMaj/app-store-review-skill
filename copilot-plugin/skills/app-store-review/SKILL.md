@@ -83,7 +83,7 @@ List each app and extension by exact bundle ID and source. Compare generated set
 
 Use the [dated sources](references/ios27-sources.md) for the applicable release channel. Compare each bundle's SDK, Xcode and minimum OS with the upload requirements. Scope upload blockers to the inspected artifact. Separate linked-SDK gates, toolchain support, runtime tests and future requirements.
 
-Answer adoption questions directly. Trace the core workflow from first action to repeat value under 4.2 and 4.3. For AI claims, map each provider and fallback to data sent, consent and refusal behavior. Test device eligibility separately.
+Answer adoption questions directly. Trace the core workflow from first action to repeat value under 4.2 and 4.3. For AI claims, trace each provider and fallback. If personal data could reach a third party, name the recipient, payload and point of disclosure. Require explicit permission before transfer and a test showing no request on refusal or revocation. Keep hypothetical routes conditional. Test device eligibility separately.
 
 ## Mode A: Pre-submission audit
 
@@ -132,7 +132,7 @@ Apple's message (verbatim):
 Response classification: <FIX | CLARIFY | APPEAL | REQUEST INTERPRETATION>
 ```
 
-Choose one classification and justify it with the decisive fact. Omit alternate strategies when the evidence settles the issue. For a pending fix, acknowledge the gap without promising future work. For product disputes, include a short evidence list inside the reply itself. List proposed attachments as bullets under “Supporting materials we can provide on request” with the screen, action and observable result. Claim an attachment only if supplied. For metadata, change only affected fields and locales. Identify the rejected build when supplied. Keep speculative features, anecdotes and unverified provenance out of the sendable reply. Never recommend evasion.
+Choose one classification and justify it with the decisive fact. Omit alternate strategies when the evidence settles the issue. For a pending fix, acknowledge the gap without promising future work. For product disputes, include a short evidence list inside the reply itself. List proposed attachments as bullets under “Supporting materials we can provide on request” with the screen, action and observable result. Claim an attachment only if supplied. For metadata, name the exact correction needed in the reply. Distinguish the requested remedy from any verified saved edit. Limit the plan to affected fields and locales. Identify the rejected build when supplied. Keep speculative features, anecdotes and unverified provenance out of the sendable reply. Never recommend evasion.
 
 Reopen the saved response. Compare the entire quoted message with the sanitized original through the final paragraph. Read the draft in isolation. Check that the reviewer can identify the issue, build when known, supporting material and next step without seeing the private analysis.
 
