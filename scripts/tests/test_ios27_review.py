@@ -297,6 +297,9 @@ class IOS27ReviewTests(unittest.TestCase):
             self.assertNotIn("ASR-PRIVACY-AI", {item["id"] for item in report["findings"]})
             technologies = {item["id"]: item for item in report["platform_review"]["technologies"]}
             self.assertEqual("manual", technologies["private_cloud_compute"]["status"])
+            guidance = technologies["private_cloud_compute"]["verification"]
+            self.assertIn("cloud processing", guidance)
+            self.assertIn("third-party transfers separately", guidance)
 
     def test_swift_cloud_provider_packages_receive_consent_review(self):
         with tempfile.TemporaryDirectory() as tmp:

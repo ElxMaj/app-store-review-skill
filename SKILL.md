@@ -84,7 +84,9 @@ Use the [dated sources](references/ios27-sources.md) for the applicable release 
 
 Assess launch declarations and scene behavior separately. Check the linked SDK and built app plist. Account for programmatic scene configuration, then test cold launch and restoration. Leave unobserved behavior manual.
 
-Answer adoption questions directly. State separately whether a capability is required, whether this build uses it, and which review obligations still apply. Adopting optional APIs does not establish compliance. Trace the core workflow from first action to repeat value under 4.2 and 4.3. For AI claims, trace each provider and fallback. If personal data could reach a third party, name the recipient, payload and point of disclosure. Require explicit permission before transfer and a test showing no request on refusal or revocation. Keep hypothetical routes conditional. Test device eligibility separately.
+Answer adoption questions directly. State separately whether a capability is required, whether this build uses it, and which review obligations still apply. Adopting optional APIs does not establish compliance. Trace the core workflow from first action to repeat value under 4.2 and 4.3.
+
+For AI claims, trace each provider and fallback. A verified Apple Private Cloud Compute route contradicts an on-device-only claim. It does not by itself establish third-party sharing. If personal data could reach a third party, name the recipient, payload and point of disclosure. Require explicit permission before transfer and a test showing no request on refusal or revocation. Keep hypothetical routes conditional. Test device eligibility separately.
 
 ## Mode A: Pre-submission audit
 
@@ -102,7 +104,7 @@ Open with one verdict:
 - `NEEDS REVIEW`: warnings or essential manual checks remain.
 - `NOT READY`: one or more confirmed blockers exist.
 
-Follow the [report contract](references/report-contract.md) for section order, fields and reviewer paths. Build reviewed JSON from the full scan, preserving IDs, `platform_review`, bundle comparisons and `release_watchlist`.
+Follow the [report contract](references/report-contract.md) for section order, fields and reviewer paths. Build reviewed JSON from the full scan, preserving IDs, `platform_review`, bundle comparisons and `release_watchlist`. End each report with an approval-required fix plan grouped into **Confirmed fixes**, **Evidence to collect** and **Optional improvements**. Use finding IDs and mark empty groups explicitly.
 
 ### When a visual report is requested
 
@@ -146,7 +148,7 @@ For a larger case record, append `--lines FIRST:LAST` using the full message's i
 Choose one classification and justify it with the decisive fact. Omit alternative strategies for settled cases. Identify the rejected build when supplied. Never recommend evasion. Read the draft in isolation before delivery.
 
 - **Product disputes.** Include a short evidence list inside the reply. List proposed attachments as bullets under “Supporting materials we can provide on request” with the screen, action and observable result. Claim an attachment only if supplied. Omit unverified features and provenance.
-- **Metadata.** Name the exact correction needed. Distinguish the requested remedy from any verified saved edit. Check all live localizations and leave unaffected ones unchanged. Before advising reuse of a build, confirm no binary or bundled configuration changed and that the current App Store Connect status permits the edit.
+- **Metadata.** In the reply, name the field and specific change. Use future tense for a planned correction and past tense only for a verified edit. Review every live localization and change only those with the issue. Before advising reuse of a build, confirm no binary or bundled configuration changed and that the current App Store Connect status permits the edit.
 
 ## Mode C: Human-craft audit
 
