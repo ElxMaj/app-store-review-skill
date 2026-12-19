@@ -241,7 +241,10 @@ what needs to change. It supplies **no evidence** that a fix has shipped.
 For a product distinction concern, include a short evidence list **inside the
 draft**. Ground it in the current submission. When no files were provided, use
 an inline comparison and list the specific evidence to prepare separately
-from any attachments already available.
+from any attachments already available. When no files are attached, an offer
+can be as simple as “We can provide a screen recording showing [verified
+action] through [visible result] if useful.” State what that would establish.
+Avoid claiming it proves originality or that a future change already exists.
 
 > Hello App Review Team, thank you for reviewing [version and build]. We understand
 > your concern about [specific overlap in Apple's message].

@@ -17,10 +17,10 @@ Identify what could stop the submitted build, what the reviewer can reproduce an
 
 ## Choose the mode
 
-Answer narrow questions directly with evidence, limits and a verification step. For an audit, read the applicable references in full and deliver the report before any fixes.
+A request for a rejection diagnosis and reply always uses Mode B, even when the only input is a message. Answer standalone factual questions directly. For a review, read the applicable references in full and deliver the report before any fixes.
 
 - Honor explicit output names, formats and destinations. For chat-only or no-file requests, return the report inline.
-- For a full audit without a specified format, save one reviewed `app-store-review-report.md` in the working directory outside the supplied app. If working inside the app, use a separate writable report directory. Preserve existing files.
+- With no output preference, save one Markdown file in the working directory. Use `rejection-recovery.md` for Mode B and `app-store-review-report.md` for audits. Work outside supplied inputs and preserve existing files. If inside the app, use a separate writable report directory.
 - Reopen each deliverable, confirm its verdict and evidence, then return its path. If writing fails, provide the full report inline and explain the limitation.
 
 | Mode | Trigger | Load |
@@ -122,7 +122,7 @@ Verification: <what was inspected, including desktop and mobile width behavior>
 
 ## Mode B: Rejection recovery
 
-If the sanitized message is missing, request it and the build number, then give a provisional diagnosis. Begin the analysis exactly as follows.
+Save the analysis and the sendable draft together under separate headings unless the user requests separate files or an inline response. If the sanitized message is missing, request it and the build number, then give a provisional diagnosis. Begin the analysis exactly as follows.
 
 ```text
 Mode B: Rejection recovery
@@ -132,7 +132,9 @@ Apple's message (verbatim):
 Response classification: <FIX | CLARIFY | APPEAL | REQUEST INTERPRETATION>
 ```
 
-Choose one classification and justify it with the decisive fact. Omit alternate strategies when the evidence settles the issue. For a pending fix, acknowledge the gap without promising future work. In product replies, itemize supporting evidence in bullets and label any proposed attachments. For metadata, change only affected fields and locales. Identify the rejected build when supplied. Keep speculative features, anecdotes and unverified provenance out of the sendable reply. Never recommend evasion.
+Choose one classification and justify it with the decisive fact. Omit alternate strategies when the evidence settles the issue. For a pending fix, acknowledge the gap without promising future work. For product disputes, include a short evidence list inside the reply itself. If nothing is attached, offer a specific recording or screenshot the developer could supply and say what it would show. For metadata, change only affected fields and locales. Identify the rejected build when supplied. Keep speculative features, anecdotes and unverified provenance out of the sendable reply. Never recommend evasion.
+
+Reopen the saved response. Compare the entire quoted message with the sanitized original through the final paragraph. Read the draft in isolation. Check that the reviewer can identify the issue, build when known, supporting material and next step without seeing the private analysis.
 
 ## Mode C: Human-craft audit
 
@@ -149,7 +151,7 @@ Microcopy and states: <DISTINCT | CREDIBLE | GENERIC | HIGH RISK | UNVERIFIED>
 Product page: <DISTINCT | CREDIBLE | GENERIC | HIGH RISK | UNVERIFIED>
 ```
 
-For similarity concerns, put the policy revision date in the sentence explaining what changed. Give the source verification date separately. Assess 4.3(a) portfolio duplication separately from the 4.3(b) test for a meaningfully different or improved experience. Tie the verdict to the first useful outcome. Rank five interventions by product impact, each with evidence, rationale, one effort size (S, M or L) and a testable result.
+For similarity concerns, apply the June 8, 2026 revision of 4.3(b) explicitly. Explain whether a new submission in a mature category offers a meaningfully different or improved experience. Compare the first useful outcome with the category norm. Assess 4.3(a) portfolio duplication separately. Record the source verification date separately from the revision date. Rank five interventions by product impact, each with evidence, rationale, one effort size (S, M or L) and a testable result.
 
 ## Current-policy check
 

@@ -58,6 +58,8 @@ Do not report `ITMS-91053` unless the user supplied that upload error or the arc
 
 ## 2. Guideline 2.1, app completeness
 
+A short source excerpt, scaffold or partial archive can leave a workflow unproven. Record the missing demonstration as a manual check. Escalate only if the submitted path actually exposes unfinished behavior.
+
 - [ ] `BLOCKER`, `OFFICIAL`: The submitted build launches and the core flow completes without a crash.
 - [ ] `BLOCKER`, `OFFICIAL`: Reviewers can access login-required features using the setup provided in App Store Connect. Check whether MFA blocks the demo path. Record access status only, with placeholders for sensitive fields.
 - [ ] `BLOCKER`, `OFFICIAL`: There is no reachable placeholder content, sample content presented as real, unfinished primary flow, or disabled control that appears functional.
