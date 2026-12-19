@@ -30,7 +30,7 @@ Honor requested names, formats and destinations, including chat-only replies. Ot
 | B. Rejection recovery | The user supplies a rejection, asks why it happened, or needs a reply or appeal | [Rejection playbook](references/rejection-playbook.md) |
 | C. Human-craft audit | The user requests an audit of 4.3(b), templates, low effort, AI slop, differentiation, product polish, Apple design, Human Interface Guidelines, motion, gestures, materials, haptics, accessibility, or iPad adaptation | [Craft audit](references/human-craft-audit.md) |
 
-Use A then C for a full pre-launch review. After B, apply relevant A or C checks. Exclude standalone SwiftUI implementation and debugging.
+Use A then C for a full pre-launch review. For B, use relevant A or C checks to support the decision without appending another audit. Exclude standalone SwiftUI implementation and debugging.
 
 ## Evidence and severity
 
@@ -142,10 +142,10 @@ python3 -B "$SKILL_ROOT/scripts/verify_review_quote.py" "$MESSAGE" "$ANALYSIS"
 
 For mixed records, append `--lines FIRST:LAST` spanning the complete message, inclusive. Correct mismatches and rerun. Compare inline or sensitive material manually after redaction.
 
-Justify one classification with the decisive fact. Identify the rejected build when supplied. Never recommend evasion.
+After the full quote, give one decision, its evidence, the next steps and a paste-ready reply. Identify the rejected build when supplied. Never recommend evasion.
 
 - **Product disputes.** In the reply, list proposed attachments under “Supporting materials we can provide on request” with screen, action and observable result. Claim only actual attachments and verified features.
-- **Metadata.** State the correction required and any verified edit separately. Inspect all live locales. Change only affected ones. Build reuse requires unchanged binary and bundled configuration plus an editable App Store Connect status.
+- **Metadata.** State the correction required and any verified edit separately. Inspect all live locales. Change only affected ones. Spell out both conditions for reusing a build. Neither the binary nor bundled configuration may have changed, and App Store Connect must permit the edit.
 
 ## Mode C: Human-craft audit
 
@@ -164,7 +164,7 @@ Product page: <DISTINCT | CREDIBLE | GENERIC | HIGH RISK | UNVERIFIED>
 
 For similarity concerns, cite the dated 4.3(b) revision in the craft guide. Compare the first useful outcome with mature-category alternatives for meaningful differences or improvements. Assess 4.3(a) portfolio duplication separately.
 
-Rank exactly five interventions in one list. Give evidence, rationale, effort (S, M or L) and an observable test for each.
+Rank exactly five interventions in one list. Give each one evidence, rationale, a single effort size (S, M or L) and an observable test.
 
 ## Current-policy check
 
