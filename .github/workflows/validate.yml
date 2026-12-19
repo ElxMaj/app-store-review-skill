@@ -39,6 +39,7 @@ jobs:
           find evals -name '*.json' -print0 | xargs -0 -n1 python3 -m json.tool >/dev/null
       - name: Validate maintenance scripts and workflows
         run: |
+          python3 -m unittest discover -s .github/scripts
           bash -n scripts/check_registry_health.sh
           python3 -m py_compile .github/scripts/check_action_pins.py .github/scripts/package_skill.py
           ruby -c .github/scripts/list_workflow_uses.rb

@@ -1,0 +1,31 @@
+name: Tessl results
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Eval UUID printed by the publish job
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  scores:
+    if: github.repository == 'ElxMaj/app-store-review-skill' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: tesslio/setup-tessl@25ec223fc0da33b41b8044ff5ab2b85235f4f91e # v2
+        with:
+          token: ${{ secrets.TESSL_TOKEN }}
+      - name: Show scenario coverage and scores
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -eo pipefail
+          [[ "$RUN_ID" =~ ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$ ]]
+          tessl eval view "$RUN_ID" --json | python3 .github/scripts/tessl_results.py | tee -a "$GITHUB_STEP_SUMMARY"
