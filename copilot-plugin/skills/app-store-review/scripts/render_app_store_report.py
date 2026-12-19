@@ -236,6 +236,7 @@ main { min-width: 0; padding-bottom: 100px; counter-reset: report-section; }
 
 .archive-gates { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0 0 24px; font-size: 13px; font-variant-numeric: tabular-nums; break-inside: avoid; }
 .archive-gates caption { text-align: left; padding-bottom: 10px; font-weight: 600; overflow-wrap: anywhere; }
+.archive-gates caption .mono { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; font-weight: 400; }
 .archive-gates th, .archive-gates td { border-bottom: 1px solid var(--rule); padding: 8px 4px; text-align: right; overflow-wrap: anywhere; }
 .archive-gates th:first-child { text-align: left; padding-left: 0; }
 .archive-gates thead th { color: var(--muted); font-size: 11px; }
@@ -505,7 +506,7 @@ def render_archive_tables(platform):
             for label, observed, minimum, status in rows
         )
         tables.append(
-            f'<table class="archive-gates"><caption>Upload minimums · {escape(path)}</caption>'
+            f'<table class="archive-gates"><caption>Upload minimums<span class="mono">{escape(path)}</span></caption>'
             '<thead><tr><th scope="col">Field</th><th scope="col">Observed</th>'
             '<th scope="col">Required</th><th scope="col">Result</th></tr></thead>'
             f'<tbody>{body}</tbody></table>'
@@ -936,10 +937,12 @@ def verify_scan_evidence(scan: Mapping[str, Any], report: Mapping[str, Any]) -> 
         if not isinstance(reviewed.get(key), str) or not reviewed[key].strip():
             raise ValueError(f"Missing reviewed status: {key}.")
 
-    for field in ("sdk_major", "xcode_major", "deployment_major"):
-        rules = original.get("submission_requirements", {})
-        targets = reviewed.get("submission_requirements")
-        if field in rules and (not isinstance(targets, dict) or targets.get(field) != rules[field]):
+    rules = original.get("submission_requirements", {})
+    targets = reviewed.get("submission_requirements", {})
+    if not isinstance(rules, dict) or not isinstance(targets, dict):
+        raise ValueError("Invalid submission requirements.")
+    for field, rule in rules.items():
+        if json.dumps(targets.get(field), sort_keys=True) != json.dumps(rule, sort_keys=True):
             raise ValueError("Keep the scanner's dated submission requirements. Report policy updates separately.")
 
     def observations(platform, collection, fields):

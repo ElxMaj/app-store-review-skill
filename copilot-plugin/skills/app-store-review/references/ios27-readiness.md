@@ -29,7 +29,7 @@ The scanner accepts an IPA, ZIP, or `.xcarchive` directory. It reads bounded pli
 
 `platform_review.verification_status = bundled_reference` means the scanner used this dated snapshot. It did not perform live policy verification. `runtime_test_status = not_run` means exactly that. Technology `manual` means a source signal exists; `not_detected` does not prove the feature is absent or inapplicable. Resolve applicability using product evidence, native bridges, dependencies, and the submitted build.
 
-For a feature-adoption question, give the decision first and identify the rule
+For a feature-adoption question, state whether the capability is required for submission, what the app already does and what obligations remain even without adoption. Identify the rule
 that would apply **if** the feature were used. Separate the decision to adopt a capability
 from obligations the app already has. For instance, an app can skip widgets and
 still need an accessible layout and a working core flow. Include a short product assessment

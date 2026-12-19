@@ -47,7 +47,7 @@ Inspect authored configuration:
 - `expo-build-properties` iOS deployment target, native-module compatibility and authored splash/scene setup
 - permission declarations from installed Expo modules
 
-If `ios/` exists, inspect the generated Xcode project too. If it does not exist, label native-target, target-membership, merged-plist, and archive checks `MANUAL CHECK`.
+When `ios/` exists, inspect the generated Xcode project too. When it is missing, name that gap in the report. Mark native target creation, target membership and merged values `MANUAL CHECK` unless a corresponding build resolves them. Ask for the generated project or an archive from the same CI profile. An absent local directory alone is normal for managed builds.
 
 Use `project.bundle_identifiers` to cite the authored ID and configuration key for each proposed app or extension. Compare with the corresponding archive path and `CFBundleIdentifier` when available. Resolve mismatches against the intended build profile before assigning a finding. A plugin option cannot prove a native target exists. When static values are unresolved, request sanitized resolved configuration from CI. Do not execute dynamic config or plugins.
 

@@ -6,7 +6,7 @@ This lens adapts Emil Kowalski's `apple-design` skill to evidence-based iOS and 
 
 ## Classification boundary
 
-Apple design quality and App Review compliance overlap, but they are not the same claim.
+For each issue, name the observed behavior and its consequence. Cite an App Review rule only when the evidence establishes that rule’s conditions. Keep usability defects and optional refinements visible even without a policy violation.
 
 - Tag a current statement from Apple's Human Interface Guidelines, accessibility guidance, or App Review Guidelines `OFFICIAL` and link the exact page when network access is available.
 - Introduce an optional design judgment with `Craft recommendation:`. Keep any material rationale within the allowed evidence-confidence system from `references/evidence-policy.md`.
