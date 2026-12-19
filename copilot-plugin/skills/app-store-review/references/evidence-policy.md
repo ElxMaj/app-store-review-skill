@@ -35,7 +35,7 @@ Write: "A possible explanation is..." Include what evidence would confirm or fal
 1. Prefer current official sources for requirements.
 2. Preserve the exact wording of the sanitized review message.
 3. Distinguish submission gates from human-review risks.
-4. Do not state that a sub-minute rejection proves a fully automated decision. Timing can support an assisted-triage hypothesis only.
+4. Record elapsed time only when relevant to the timeline. It cannot establish who reviewed the app, how the decision was made, or why the app was rejected.
 5. Do not claim Apple detects Cursor, Claude, Codex, Copilot, or another coding tool from a hidden watermark. No reliable public evidence in the reviewed corpus establishes this.
 6. Do not call an app "AI generated" based on generic code, copy, or visuals. Report the specific symptom.
 7. Do not assign approval probabilities or success rates without a defined dataset and denominator.

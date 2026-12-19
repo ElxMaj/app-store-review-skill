@@ -77,7 +77,7 @@ TECHNOLOGIES = (
     ("foundation_models", "Foundation Models", r"\b(?:FoundationModels|LanguageModelSession|SystemLanguageModel|DynamicProfile)\b",
      "Test model availability, multimodal input permissions, context limits, guardrail failures, tool side effects, and provider switching."),
     ("private_cloud_compute", "Private Cloud Compute", r"\bPrivateCloudComputeLanguageModel\b",
-     "Verify eligibility and signed capability, network and usage-limit failures, fallback, and accurate cloud-processing disclosure."),
+     "Verify the active route, eligibility, signed capability, network and usage-limit failures, and fallback. Disclose cloud processing when used. Check third-party transfers separately, including fallback recipients."),
     ("core_ai", "Core AI and custom models", r"\b(?:CoreAI|CoreAILanguageModel|MLXLanguageModel)\b",
      "Check model licensing, downloaded asset integrity, hardware support, memory, cancellation, thermal load, and background inference authorization."),
     ("evaluations", "AI evaluations", r"\b(?:import\s+Evaluations|EvaluationSuite|AppIntentsTesting)\b",

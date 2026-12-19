@@ -173,9 +173,7 @@ Use a Resolution Center call request or Meet with Apple to understand the rule's
 
 `OFFICIAL`: Apple's public wording covers multiple Bundle IDs of the same app and apps that are indistinguishable from what is already widely available. Apple and its forum guidance also discuss source, assets, templates, metadata, and concept in spam cases.
 
-`OBSERVED PATTERN`: Very fast 4.3 decisions are consistent with automated or assisted similarity triage.
-
-`INFERENCE`: Public evidence does not reveal Apple's classifier, feature weights, comparison corpus, or whether a particular decision was fully automated. Never present symbol hashing, metadata embeddings, device graphs, or asset hashing as confirmed implementation details.
+Base the diagnosis on the reviewer's stated concern and the submitted product. The interval between submission and rejection is a timeline fact only. Leave Apple's internal review method unknown.
 
 ### Separate 4.3(a) from 4.3(b)
 
@@ -183,8 +181,6 @@ Use a Resolution Center call request or Meet with Apple to understand the rule's
 - 4.3(b): an app or category entry is not meaningfully different or improved, or reads as mediocre, low-quality, or low-effort under the current text.
 
 Every 4.3 analysis must name both subsections, identify the cited subsection, and explain that 4.3(a) usually calls for consolidation or provenance evidence while 4.3(b) usually calls for stronger product distinction. Prefix this policy explanation with `OFFICIAL`.
-
-The remedy differs. 4.3(a) often requires consolidation or provenance evidence. 4.3(b) often requires stronger product distinction, not a longer appeal.
 
 ### Build a fingerprint evidence table
 
@@ -267,8 +263,7 @@ in the present tense. Name the words to remove and the function that remains.
 For example, “Thank you for flagging ‘Free weekly recipes’ in the subtitle.
 We understand the required correction is to remove ‘Free’ and describe the
 weekly recipes without a price claim.” Adapt the example to the actual case.
-Use the supplied text directly, omit missing details and remove all template
-brackets. Give the locale checks and verification steps in the analysis. Request re-review only after the record
+Use the actual field and words, including the useful part that can stay. Name verified localizations and build details when available. Skip missing details and remove template brackets. Give the locale checks and verification steps in the analysis. Request re-review only after the record
 confirms the saved change. Keep unaffected localizations unchanged. Moving a
 claim to the description is optional and depends on accuracy and relevance.
 Omit unknown build, locale and attachment details.
