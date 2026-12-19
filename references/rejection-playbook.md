@@ -59,6 +59,12 @@ Use only the supplied case record for the facts of this rejection. Omit third-pa
 | Third-party AI data sharing | 5.1.2(i) | Identify data, provider, disclosure, permission, and call order |
 | UGC, chat, reporting, or abuse | 1.2 | Exercise filtering, report, block, contact, and moderation operations |
 
+Distinguish the reviewer's words from your policy mapping. If no rule number
+was supplied, quote the message unchanged, then identify the most specific
+applicable rule in the analysis. Cite the rule and the fact that connects it
+to the decision. A clear defect can justify a fix even if the reviewer omitted
+the number. Never attribute your inferred citation to Apple in the reply.
+
 If the wording is ambiguous, ask one precise interpretation question. Do not make several unrelated changes in the hope that one satisfies Apple.
 
 ### Guideline 2.3.7 price-reference recovery
