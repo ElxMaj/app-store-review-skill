@@ -891,13 +891,35 @@ def verify_scan_evidence(scan: Mapping[str, Any], report: Mapping[str, Any]) -> 
 
     for collection, fields in (
         ("build_evidence", ("kind", "bundle_kind", "evidence", "key", "version", "launch_keys_present")),
-        ("technologies", ("id", "evidence", "evidence_total", "evidence_omitted")),
         ("release_watchlist", ("id",)),
     ):
         before = observations(original, collection, fields)
         after = observations(reviewed, collection, fields)
         if before - after:
             raise ValueError(f"Missing or changed {collection} observations. Reconcile with the source scan.")
+
+    def technologies(platform):
+        rows = platform.get("technologies")
+        if not isinstance(rows, list):
+            raise ValueError("Missing technologies.")
+        result = {}
+        for row in rows:
+            key = row.get("id") if isinstance(row, dict) else None
+            if not isinstance(key, str) or not key or key in result:
+                raise ValueError("Invalid or duplicate technologies ID.")
+            items = row.get("evidence")
+            total = row.get("evidence_total")
+            omitted = row.get("evidence_omitted")
+            if (not isinstance(items, list) or type(total) is not int or type(omitted) is not int
+                    or omitted < 0 or total != len(items) + omitted):
+                raise ValueError("Inconsistent technologies evidence counts.")
+            result[key] = (Counter(json.dumps(item, sort_keys=True) for item in items), total)
+        return result
+
+    updated = technologies(reviewed)
+    for key, (items, total) in technologies(original).items():
+        if key not in updated or updated[key][1] < total or items - updated[key][0]:
+            raise ValueError("Missing or changed technologies observations.")
 
 
 def build_parser() -> argparse.ArgumentParser:

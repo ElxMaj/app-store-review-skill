@@ -14,7 +14,7 @@ sys.path.insert(0, str(SCRIPT_DIR))
 
 from app_store_review_scan import ScanContext, run_scan, write_outputs  # noqa: E402
 from render_app_store_report import main as render_main  # noqa: E402
-from render_app_store_report import render_report_html  # noqa: E402
+from render_app_store_report import render_report_html, verify_scan_evidence  # noqa: E402
 
 
 def sample_report():
@@ -127,6 +127,23 @@ class VisualReportTests(unittest.TestCase):
                     with self.assertRaisesRegex(SystemExit, key):
                         render_main(args)
                     self.assertEqual("existing output", dest.read_text())
+
+    def test_technology_evidence_can_grow_but_not_lose_original_locations(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            scan = run_scan(ScanContext(Path(temporary), False, [], None))
+            row = scan["platform_review"]["technologies"][0]
+            row.update(evidence=[{"line": 1}, {"line": 2}], evidence_total=3, evidence_omitted=1)
+            reviewed = json.loads(json.dumps(scan))
+            changed = reviewed["platform_review"]["technologies"][0]
+            changed.update(evidence=[{"line": 2}, {"line": 3}, {"line": 1}], evidence_total=4)
+            verify_scan_evidence(scan, reviewed)
+            changed.update(evidence_total=2)
+            with self.assertRaisesRegex(ValueError, "counts"):
+                verify_scan_evidence(scan, reviewed)
+            changed.update(evidence_total=4)
+            changed["evidence"][0] = {"line": 1}
+            with self.assertRaisesRegex(ValueError, "technologies"):
+                verify_scan_evidence(scan, reviewed)
 
     def test_renderer_rejects_an_output_alias_of_the_input(self):
         with tempfile.TemporaryDirectory() as temporary:
