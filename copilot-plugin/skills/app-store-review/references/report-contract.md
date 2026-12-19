@@ -62,6 +62,23 @@ Fix: <concrete change at the authored source of truth>
 Verify: <command, build, or reviewer path>
 ```
 
+### Check a reviewed archive report
+
+Run the following instead of the standalone renderer when working from an archive.
+Repeat all original metadata and comparison flags on the scanner as applicable.
+
+```bash
+python3 -B "$SKILL_ROOT/scripts/app_store_review_scan.py" "$PROJECT" --archive "$ARCHIVE" --format json |
+  python3 -B "$SKILL_ROOT/scripts/render_app_store_report.py" "$FINAL_JSON" --verify-scan --output "$FINAL_HTML"
+```
+
+The check compares build values, source locations, launch keys, technology
+observations and watchlist IDs, allowing reordered rows and additional evidence.
+It requires explicit runtime and policy statuses. It cannot verify the truth of
+a runtime claim or judge a policy decision. If it fails, check the candidate and
+the input flags before reconciling changes. Leave the existing HTML untouched
+until the comparison passes.
+
 ## JSON
 
 Emit UTF-8 JSON with this top-level shape:
@@ -97,7 +114,7 @@ Emit UTF-8 JSON with this top-level shape:
   "limitations": [],
   "scanner": {
     "name": "app_store_review_scan",
-    "version": "2.1.14"
+    "version": "2.1.15"
   }
 }
 ```

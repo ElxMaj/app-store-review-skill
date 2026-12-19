@@ -102,6 +102,43 @@ class VisualReportTests(unittest.TestCase):
             self.assertTrue(destination.is_file())
             self.assertIn("Purpose string needs review", destination.read_text(encoding="utf-8"))
 
+    def test_checked_render_preserves_evidence_but_allows_review_decisions(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "Example.xcconfig").write_text("IPHONEOS_DEPLOYMENT_TARGET = 15.0;")
+            report = run_scan(ScanContext(root, False, [], None))
+            original = json.dumps(report)
+            platform = report["platform_review"]
+            platform["technologies"].reverse()
+            platform["technologies"][0]["status"] = "manual"
+            source = root / "final.json"
+            dest = root / "final.html"
+            source.write_text(json.dumps(report))
+            args = [str(source), "--verify-scan"]
+            with patch("sys.stdin", io.StringIO(original)), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(0, render_main(args))
+            self.assertTrue(dest.is_file())
+            for key in ("build_evidence", "technologies", "release_watchlist", "runtime_test_status"):
+                with self.subTest(key=key), patch("sys.stdin", io.StringIO(original)):
+                    changed = json.loads(original)
+                    changed["platform_review"][key] = [] if isinstance(platform[key], list) else ""
+                    source.write_text(json.dumps(changed))
+                    dest.write_text("existing output")
+                    with self.assertRaisesRegex(SystemExit, key):
+                        render_main(args)
+                    self.assertEqual("existing output", dest.read_text())
+
+    def test_renderer_rejects_an_output_alias_of_the_input(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "report.json"
+            original = json.dumps(sample_report())
+            source.write_text(original)
+            alias = source.with_suffix(".html")
+            alias.symlink_to(source)
+            with self.assertRaisesRegex(SystemExit, "destination"):
+                render_main([str(source)])
+            self.assertEqual(original, source.read_text())
+
     def test_json_collection_does_not_render_or_save_drafts(self):
         with tempfile.TemporaryDirectory() as temporary:
             project = Path(temporary)

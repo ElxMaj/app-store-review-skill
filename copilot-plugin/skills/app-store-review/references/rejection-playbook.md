@@ -39,7 +39,7 @@ Record what is available. Mark consequential gaps without filling them in:
 - current binary, metadata, review notes, and demo access status
 - whether the issue is reproducible
 
-Use only the supplied case record for the facts of this rejection. Omit third-party success stories and forum comparisons unless the user asks for them. Do not infer the rejected build from the current branch.
+Use only the supplied case record for the facts of this rejection. Omit third-party success stories and forum comparisons unless the user asks for them. Do not infer the rejected build from the current branch. Keep external policy sources in a separate note. A date on a bundled guide belongs to that guide. Omit revision history unless a change affects the diagnosis. Never imply a live refresh without checking the cited page.
 
 ## 2. Map the rejection
 

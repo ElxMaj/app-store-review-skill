@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
+import sys
 import html
 import json
 from pathlib import Path
@@ -871,9 +873,38 @@ def render_report_html(report: Mapping[str, Any]) -> str:
     return "\n".join(line.rstrip() for line in document.splitlines()) + "\n"
 
 
+def verify_scan_evidence(scan: Mapping[str, Any], report: Mapping[str, Any]) -> None:
+    """Compare observed inputs, allowing independent review judgments and reordered rows."""
+    original = scan.get("platform_review") if isinstance(scan, dict) else None
+    reviewed = report.get("platform_review")
+    if not isinstance(original, dict) or not isinstance(reviewed, dict):
+        raise ValueError("Both inputs need a platform_review object.")
+    for key in ("runtime_test_status", "verification_status"):
+        if not isinstance(reviewed.get(key), str) or not reviewed[key].strip():
+            raise ValueError(f"Missing reviewed status: {key}.")
+
+    def observations(platform, collection, fields):
+        rows = platform.get(collection)
+        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+            raise ValueError(f"Invalid or missing {collection}.")
+        return Counter(json.dumps([row.get(k) for k in fields], sort_keys=True) for row in rows)
+
+    for collection, fields in (
+        ("build_evidence", ("kind", "bundle_kind", "evidence", "key", "version", "launch_keys_present")),
+        ("technologies", ("id", "evidence", "evidence_total", "evidence_omitted")),
+        ("release_watchlist", ("id",)),
+    ):
+        before = observations(original, collection, fields)
+        after = observations(reviewed, collection, fields)
+        if before - after:
+            raise ValueError(f"Missing or changed {collection} observations. Reconcile with the source scan.")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", help="Path to an App Store review JSON report")
+    parser.add_argument("--verify-scan", action="store_true",
+                        help="Check reviewed platform evidence against scanner JSON on stdin before writing HTML")
     parser.add_argument("--output", help="Output HTML path; defaults beside the JSON report")
     return parser
 
@@ -889,7 +920,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise SystemExit(f"could not read report JSON: {exc}") from exc
     if not isinstance(report, dict):
         raise SystemExit("report JSON must contain an object at the top level")
+    if args.verify_scan:
+        try:
+            verify_scan_evidence(json.load(sys.stdin), report)
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"Cannot verify scanner evidence: {exc}") from exc
     destination = Path(args.output).expanduser().resolve() if args.output else source.with_suffix(".html")
+    if destination == source or (destination.exists() and destination.samefile(source)):
+        raise SystemExit("HTML destination must differ from the source JSON.")
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(render_report_html(report), encoding="utf-8")
     print(destination)
