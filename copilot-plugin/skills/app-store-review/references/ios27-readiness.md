@@ -17,7 +17,7 @@ Public Apple sources checked **2026-10-09**. Use this reference for Mode A platf
 
 Record the **linked SDK**, **Xcode/compiler**, **deployment target**, **test OS build**, **device**, **feature eligibility**, **language/region**, and **distribution channel** separately. A deployment target of 13 does not mean the binary was built with SDK 13. `SDKROOT = iphoneos` is not a version. `SWIFT_VERSION` is a language mode, not proof of the compiler version. Local Xcode is not evidence of CI's upload toolchain.
 
-Use one row per target with its bundle ID and plist path. For each of SDK, Xcode and deployment target, put the observed value beside the applicable minimum and the result. Add a separate column for the toolchain's supported target range. Cite the source and effective date once above the table. Follow a failed gate back to the setting that produced it and show how to check the rebuilt target.
+Use one row per target with its bundle ID and plist path. For each of SDK, Xcode and deployment target, put the observed value beside the applicable minimum and the result. Add a separate column for the toolchain's supported target range. Cite the source and effective date once above the table. Follow a failed gate back to the setting that produced it and show how to check the rebuilt target. Recommend a specific replacement range only after selecting the rebuild toolchain. State which limit came from App Store Connect and which came from that Xcode release. Never assign the app's toolchain to a different target by default.
 
 For each release channel, show the announcement date or effective window, status as of the review date and verification task. Preserve every dated watchlist entry across the handoff. Keep these out of the blocker count. For metadata alone, scope any launch-screen blocker to the inspected plist under the linked-SDK rule. Leave actual upload validation and launch behavior unverified. Confirm the same values in the signed distribution build, then pair the upload check with a separate cold-launch and scene-restoration test on that build. Cite the exact toolchain compatibility row or leave support manual.
 
@@ -65,7 +65,7 @@ trigger, data fields, consent state at first transfer, refusal behavior and
 evidence. Separate known routes from candidates requiring inspection.
 
 Use a synthetic record to test a provider switch. Simulate a failure on the
-primary route. Inspect the destination and request timing with permission
+primary route. Use a redacted test summary of destination domains and timing with permission
 unset, denied, granted and then revoked. A queued retry must respect the new
 choice. Check that the original record stays available after declining. Record
 only the outcome and redacted field names. Without a captured test, supply
@@ -77,7 +77,7 @@ Map each path using the evidence below.
 |---|---|
 | `SystemLanguageModel` / local custom model | Actual availability result, downloaded model state, supported hardware/language, image and audio access, context budgets, cancellation, and safe unavailable/refusal UI. A local model may still call networked tools. |
 | Apple Private Cloud Compute | Capability/eligibility, signed configuration where required, connectivity, rate/usage limits, and fallback. PCC is cloud processing; calling it “100% on-device” is inaccurate when data leaves the device. It is not automatically an unrelated third-party AI provider. |
-| Claude, Gemini, or another remote provider | Actual endpoint and payload, provider identity, auth/token handling, retention, processing region, explicit permission before personal-data transfer, and decline/revocation behavior. A Foundation Models wrapper does not make this data local. |
+| Claude, Gemini, or another remote provider | From a redacted data-flow diagram or test summary, record provider, destination domain, field names, retention, region, permission timing and decline/revocation outcome. Exclude raw request bodies, headers, query strings and authentication values. A Foundation Models wrapper does not make this data local. |
 | Dynamic profile or automatic provider fallback | What data/history/tools persist across the switch, whether the user's permission covers the new recipient, visible processing status, cancellation, and unexpected paid usage. Permission for one recipient is not evidence of permission for another. |
 
 `OFFICIAL`: Apple's overview identifies Small Business Program participation and fewer than two million total first-time downloads for no-cloud-API-cost PCC access. Recheck actual program terms; do not infer eligibility, unlimited usage, or a free end-user subscription from package presence. [iOS developer overview](https://developer.apple.com/ios/whats-new/), [PCC availability and limits](https://developer.apple.com/videos/play/wwdc2026/319/)

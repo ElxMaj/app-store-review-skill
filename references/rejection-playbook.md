@@ -275,7 +275,7 @@ Omit unknown build, locale and attachment details.
 
 Read the reply alone before returning it. For each past-tense change, feature,
 ownership claim, number and attachment, locate its support in the case record.
-Delete anything that relies on caveats in the analysis. Keep the message
+Delete anything that relies on caveats in the analysis. A data source does not establish a visible attribution label, a menu entry or a screen name. Describe only what the supplied record establishes. Keep the message
 respectful, with one next step and no promises of fixes after approval.
 
 ## 6. Escalation and resubmission

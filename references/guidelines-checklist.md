@@ -112,7 +112,7 @@ screenshot and preview assets. Local Fastlane files do not prove storefront stat
 - [ ] `BLOCKER`, `OFFICIAL`: Tracking uses AppTrackingTransparency when the app's behavior meets Apple's tracking definition.
 - [ ] `WARNING`, `OFFICIAL`: SDK initialization does not send tracking data before the ATT decision.
 - [ ] `WARNING`, `OFFICIAL`: The app offers a usable way to withdraw consent where the guideline requires it.
-- [ ] `WARNING`, `OFFICIAL`: Sensitive credentials and tokens use an appropriate protected store rather than plaintext files or UserDefaults.
+- [ ] `WARNING`, `OFFICIAL`: Check the storage mechanism using a redacted architecture note or API names only. Prefer Keychain for sign-in secrets. Flag confirmed plaintext storage. Never open a secret store, inspect literal values or include them in the report. Leave unknown storage manual.
 - [ ] `MANUAL CHECK`, `INFERENCE`: Foundation Models provider/profile switches and cloud fallbacks preserve recipient-specific permission, privacy disclosures and accurate on-device/cloud claims. Inspect local models, PCC and third-party providers separately.
 
 ### Accounts

@@ -1,6 +1,6 @@
 ---
 name: app-store-review
-description: Audits iOS and iPadOS apps before TestFlight or App Store submission. Compares Xcode, Expo, React Native or Flutter source with .ipa and .xcarchive builds, checks App Store Connect metadata, privacy and subscriptions, and generates review reports. Use when an app was rejected, a Resolution Center reply is needed, or the developer asks about Guideline 4.3, iOS 27 readiness or Apple design and Human Interface Guidelines compliance for motion, gestures and accessibility.
+description: Audits iOS and iPadOS apps before TestFlight or App Store submission. Compares Xcode, Expo, React Native or Flutter source with .ipa and .xcarchive builds, checks App Store Connect metadata, privacy and subscriptions, and generates review reports. Use when an app was rejected, a Resolution Center reply is needed, or the developer asks about Guideline 4.3, iOS SDK migration readiness or Apple design and Human Interface Guidelines compliance for motion, gestures and accessibility.
 ---
 
 # App Store Review
@@ -21,11 +21,11 @@ A request for a rejection diagnosis and reply always uses Mode B, even when the 
 
 - Honor explicit output names, formats and destinations. For chat-only or no-file requests, return the report inline.
 - With no output preference, save one Markdown file in the working directory. For Mode B, write the analysis and sendable draft under separate headings in `rejection-recovery.md`. For audits, write `app-store-review-report.md`. Work outside supplied inputs and preserve existing files. If inside the app, use a separate writable report directory.
-- Reopen each deliverable, confirm its verdict and evidence, then return its path. If writing fails, provide the full report inline and explain the limitation.
+- Before handing off, reopen the saved files and verify the evidence against the originals. Return the paths. If writing fails, provide the full report inline and explain the limitation.
 
 | Mode | Trigger | Load |
 |---|---|---|
-| A. Pre-submission audit | A repository, build, metadata set, feature spec, or iOS 27 migration is being prepared | [Checklist](references/guidelines-checklist.md), [frameworks](references/frameworks.md), [platform readiness](references/ios27-readiness.md) |
+| A. Pre-submission audit | A repository, build, metadata set, feature spec, or iOS upgrade is being prepared | [Checklist](references/guidelines-checklist.md), [frameworks](references/frameworks.md), [platform readiness](references/ios27-readiness.md) |
 | B. Rejection recovery | The user supplies a rejection, asks why it happened, or needs a reply or appeal | [Rejection playbook](references/rejection-playbook.md) |
 | C. Human-craft audit | The user requests an audit of 4.3(b), templates, low effort, AI slop, differentiation, product polish, Apple design, Human Interface Guidelines, motion, gestures, materials, haptics, accessibility, or iPad adaptation | [Craft audit](references/human-craft-audit.md) |
 
@@ -93,7 +93,7 @@ Start every Mode A deliverable with this exact line before any configuration fin
 Mode A: Pre-submission audit
 ```
 
-Select checks from the feature table. Review untyped copy even when the scanner found zero typed files. Preserve `not_detected` when eligibility or actual use is uncertain.
+Select checks from the feature table. Review untyped copy even when the scanner found zero typed files. Keep `not_detected` for unobserved technologies. A product description can inform the adoption decision but cannot establish what the shipping binary includes.
 
 Open with one verdict:
 
@@ -134,7 +134,7 @@ Response classification: <FIX | CLARIFY | APPEAL | REQUEST INTERPRETATION>
 
 Choose one classification and justify it with the decisive fact. Omit alternate strategies when the evidence settles the issue. For a pending fix, acknowledge the gap without promising future work. For product disputes, include a short evidence list inside the reply itself. List proposed attachments as bullets under “Supporting materials we can provide on request” with the screen, action and observable result. Claim an attachment only if supplied. For metadata, name the exact correction needed in the reply. Distinguish the requested remedy from any verified saved edit. Limit the plan to affected fields and locales. Identify the rejected build when supplied. Keep speculative features, anecdotes and unverified provenance out of the sendable reply. Never recommend evasion.
 
-Reopen the saved response. Compare the entire quoted message with the sanitized original through the final paragraph. Read the draft in isolation. Check that the reviewer can identify the issue, build when known, supporting material and next step without seeing the private analysis.
+Copy the complete sanitized message as one block, including headings, next steps and resources. Compare paragraph by paragraph before sending the draft to the developer. Read the draft in isolation. Check that the reviewer can identify the issue, build when known, supporting material and next step without seeing the private analysis.
 
 ## Mode C: Human-craft audit
 

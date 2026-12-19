@@ -29,7 +29,15 @@ Order sections as follows:
 8. App Review Notes draft
 9. Approval-required fix plan
 
-Group the plan by confirmed fixes, evidence to collect before deciding, and optional improvements. In each applicable group, identify the affected target or locale, the change or check, and the observable result needed to close it. When no blocker exists, lead with the remaining release checks. Keep implementation subject to approval.
+End with an explicit **Fix plan**. Keep the same three groups in each format, even when one has no items.
+
+| Group | Decision |
+| --- | --- |
+| Confirmed fixes | What must change, where, and who needs to approve it? |
+| Evidence to collect | What test would resolve each open release question? |
+| Optional improvements | Which improvements can wait without blocking submission? |
+
+In each applicable group, identify the affected target or locale, the change or check, and the observable result needed to close it. When no blocker exists, lead with the remaining release checks. Keep implementation subject to approval.
 
 For multi-format handoffs, reconcile the finished files against the scan:
 
@@ -89,7 +97,7 @@ Emit UTF-8 JSON with this top-level shape:
   "limitations": [],
   "scanner": {
     "name": "app_store_review_scan",
-    "version": "2.1.12"
+    "version": "2.1.13"
   }
 }
 ```
@@ -277,8 +285,20 @@ The standard scanner shape renders without extra fields. A final human-reviewed 
   "fix_groups": [
     {
       "id": "A",
-      "title": "Confirmed blockers",
+      "title": "Confirmed fixes",
       "items": ["Add the missing purpose string at the authored config source."],
+      "approval_required": true
+    },
+    {
+      "id": "B",
+      "title": "Evidence to collect",
+      "items": ["Verify the release build shows the intended prompt on first use."],
+      "approval_required": false
+    },
+    {
+      "id": "C",
+      "title": "Optional improvements",
+      "items": [],
       "approval_required": true
     }
   ]
