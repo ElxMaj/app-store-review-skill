@@ -88,6 +88,8 @@ Answer adoption questions directly. State separately whether a capability is req
 
 For AI claims, trace each provider and fallback. A verified Apple Private Cloud Compute route contradicts an on-device-only claim. It does not by itself establish third-party sharing. If personal data could reach a third party, name the recipient, payload and point of disclosure. Require explicit permission before transfer and a test showing no request on refusal or revocation. Keep hypothetical routes conditional. Test device eligibility separately.
 
+For design and launch assets, pair each risk with a reproducible check. Name the task, device or window change, accessibility setting and expected result. Match each public claim to a supported configuration and verify the asset’s locale, placement and approval status.
+
 ## Mode A: Pre-submission audit
 
 Start the report with this line before any configuration findings.
@@ -148,7 +150,7 @@ For a larger case record, append `--lines FIRST:LAST` using the full message's i
 Choose one classification and justify it with the decisive fact. Omit alternative strategies for settled cases. Identify the rejected build when supplied. Never recommend evasion. Read the draft in isolation before delivery.
 
 - **Product disputes.** Include a short evidence list inside the reply. List proposed attachments as bullets under “Supporting materials we can provide on request” with the screen, action and observable result. Claim an attachment only if supplied. Omit unverified features and provenance.
-- **Metadata.** In the reply, name the field and specific change. Use future tense for a planned correction and past tense only for a verified edit. Review every live localization and change only those with the issue. Before advising reuse of a build, confirm no binary or bundled configuration changed and that the current App Store Connect status permits the edit.
+- **Metadata.** In the reply, name the affected field and show the exact correction. If unsaved or unverified, label the proposed wording clearly. Claim a completed change only after verifying the saved value. Review every live localization and change only those with the issue. Before advising reuse of a build, confirm no binary or bundled configuration changed and that the current App Store Connect status permits the edit.
 
 ## Mode C: Human-craft audit
 
@@ -165,7 +167,7 @@ Microcopy and states: <DISTINCT | CREDIBLE | GENERIC | HIGH RISK | UNVERIFIED>
 Product page: <DISTINCT | CREDIBLE | GENERIC | HIGH RISK | UNVERIFIED>
 ```
 
-For similarity concerns, cite the dated 4.3(b) revision in the craft guide. Compare the first useful outcome with mature-category alternatives for meaningful differences or improvements. Assess 4.3(a) portfolio duplication separately.
+For similarity concerns, open the rationale with the date and substance of the 4.3(b) revision from the craft guide. Compare the first useful outcome with mature-category alternatives for meaningful differences or improvements. Assess 4.3(a) portfolio duplication separately.
 
 Rank exactly five interventions in one list. Give each one evidence, rationale, a single effort size (S, M or L) and an observable test.
 

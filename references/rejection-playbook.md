@@ -224,14 +224,14 @@ Include only evidence that exists:
 ## 5. Draft the Resolution Center reply
 
 Before writing, distinguish the rejected build, verified changes since rejection,
-and proposed work. Keep proposals in the analysis. A `FIX` decision identifies
+and proposed work. Keep implementation plans in the analysis. A `FIX` decision identifies
 what needs to change. It supplies **no evidence** that a fix has shipped.
 
 | Evidence available | What the developer can say now |
 |---|---|
 | Product change needed, no replacement build supplied | Acknowledge the specific concern and identify the rejected version/build. Describe only current behavior. Offer supporting material and ask one useful question if needed. Defer re-review until the revised build exists. |
 | Existing capability missed | Give a verified path, setup and expected outcome in the cited build. Refer to the secure review-access field if needed. |
-| Metadata correction requested, live edit unverified | Thank the reviewer and acknowledge the exact field and concern in the present tense. Keep the edit checklist outside the reply. Do not promise a change, claim completion or ask for another review yet. |
+| Metadata correction requested, live edit unverified | Identify the field, offending words and a proposed replacement that preserves the supported meaning. Keep the edit checklist outside the reply. Do not promise a change, claim completion or ask for another review yet. |
 | Change verified | Identify the corrected field or build and how to reproduce the result. Request re-review of that specific change. |
 
 For a product distinction concern, put a concise evidence list in the
@@ -261,8 +261,9 @@ For metadata edits, return **one** draft. Use the cited phrase, field and
 instruction. If the record contains only the rejection, state the remedy
 in the present tense. Name the words to remove and the function that remains.
 For example, “Thank you for flagging ‘Free weekly recipes’ in the subtitle.
-We understand the required correction is to remove ‘Free’ and describe the
-weekly recipes without a price claim.” Adapt the example to the actual case.
+Our proposed subtitle is ‘Weekly recipes’, removing the price claim.”
+Propose wording only if the underlying feature is verified. Otherwise specify
+what to remove and leave the replacement open.
 Use the actual field and words, including the useful part that can stay. Name verified localizations and build details when available. Skip missing details and remove template brackets. Give the locale checks and verification steps in the analysis. Request re-review only after the record
 confirms the saved change. Keep unaffected localizations unchanged. Moving a
 claim to the description is optional and depends on accuracy and relevance.
