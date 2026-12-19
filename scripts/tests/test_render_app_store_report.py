@@ -145,6 +145,14 @@ class VisualReportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "technologies"):
                 verify_scan_evidence(scan, reviewed)
 
+    def test_archive_review_cannot_silently_replace_a_dated_minimum(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            scan = run_scan(ScanContext(Path(temporary), False, [], None))
+            reviewed = json.loads(json.dumps(scan))
+            reviewed["platform_review"]["submission_requirements"]["sdk_major"]["minimum"] += 1
+            with self.assertRaisesRegex(ValueError, "dated submission requirements"):
+                verify_scan_evidence(scan, reviewed)
+
     def test_renderer_rejects_an_output_alias_of_the_input(self):
         with tempfile.TemporaryDirectory() as temporary:
             source = Path(temporary) / "report.json"

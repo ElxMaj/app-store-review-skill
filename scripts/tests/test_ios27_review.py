@@ -136,6 +136,30 @@ class IOS27ReviewTests(unittest.TestCase):
             self.assertFalse(any(item["severity"] == "blocker" for item in report["findings"]))
             self.assertEqual(26, report["platform_review"]["submission_requirements"]["sdk_major"]["minimum"])
 
+    def test_archive_comparison_distinguishes_observed_versions_from_upload_rules(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.project(root)
+            extra = {"Payload/Sample.app/PlugIns/Widget.appex/Info.plist":
+                     dict(DTPlatformName="iphoneos", DTSDKName="iphoneos24.1", MinimumOSVersion="12.4")}
+            report = self.scan(root, self.archive(root, self.valid_build(), extra))
+            md = render_markdown(report)
+            self.assertEqual(md.count("| Field | Observed | Required | Result |"), 2)
+            app, widget = md.split("### Upload minimums · ")[1:]
+            self.assertIn("| SDK | 27.0 | 26 | Meets |", app)
+            self.assertIn("| SDK | 24.1 | 26 | Below |", widget)
+            self.assertIn("| Xcode | Unknown | 26 | Unresolved |", widget)
+            self.assertIn("| Minimum OS | 12.4 | 13 | Below |", widget)
+            html = render_report_html(report)
+            self.assertEqual(html.count('<table class="archive-gates">'), 2)
+            self.assertIn('<td>24.1</td><td>26</td><td class="gate-below">Below</td>', html)
+            self.assertIn('<td>Unknown</td><td>26</td><td class="gate-unresolved">Unresolved</td>', html)
+            for row in report["platform_review"]["build_evidence"]:
+                row["evidence"]["path"] = "<img onerror=invalid>"
+            html = render_report_html(report)
+            self.assertNotIn("<img onerror=invalid>", html)
+            self.assertIn("&lt;img onerror=invalid&gt;", html)
+
     def test_toolchain_deployment_floor_is_separate_for_each_target(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

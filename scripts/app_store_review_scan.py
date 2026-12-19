@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 from xml.parsers.expat import ExpatError
 
-from render_app_store_report import render_report_html
+from render_app_store_report import archive_tables, render_report_html
 from ios_platform_review import ArchiveEvidence, collect_platform_review, read_archive
 
 
@@ -1487,6 +1487,13 @@ def render_markdown(report: Dict[str, Any]) -> str:
         for key in ("runtime_test_status", "verification_status"):
             if key in platform:
                 lines.append(f"- `platform_review.{key}` = `{platform[key]}`")
+        for path, rows in archive_tables(platform).items():
+            safe_path = path.replace(chr(96), "&#96;").replace("\n", " ").replace("\r", " ")
+            lines.extend(["", f"### Upload minimums · `{safe_path}`", "",
+                          "| Field | Observed | Required | Result |", "| --- | ---: | ---: | --- |"])
+            for label, observed, minimum, status in rows:
+                lines.append(f"| {label} | {observed} | {minimum} | {status} |")
+            lines.append("")
         for item in platform["build_evidence"]:
             location = item["evidence"]["path"]
             if item["evidence"]["line"]:

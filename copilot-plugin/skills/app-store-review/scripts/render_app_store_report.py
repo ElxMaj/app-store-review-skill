@@ -8,6 +8,7 @@ from collections import Counter
 import sys
 import html
 import json
+import re
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Sequence
 
@@ -233,6 +234,12 @@ main { min-width: 0; padding-bottom: 100px; counter-reset: report-section; }
 .tone-manual_check { --tone: var(--muted); }
 .tone-info { --tone: var(--link); }
 
+.archive-gates { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0 0 24px; font-size: 13px; font-variant-numeric: tabular-nums; break-inside: avoid; }
+.archive-gates caption { text-align: left; padding-bottom: 10px; font-weight: 600; overflow-wrap: anywhere; }
+.archive-gates th, .archive-gates td { border-bottom: 1px solid var(--rule); padding: 8px 4px; text-align: right; overflow-wrap: anywhere; }
+.archive-gates th:first-child { text-align: left; padding-left: 0; }
+.archive-gates thead th { color: var(--muted); font-size: 11px; }
+.gate-below { color: var(--danger); font-weight: 700; }
 .manual-grid, .craft-grid { border-top: 1px solid var(--rule); }
 .manual-card, .craft-card { display: grid; grid-template-columns: 155px minmax(0, 1fr); gap: 25px; padding: 21px 0 23px; border-bottom: 1px solid var(--rule); }
 .row-copy { min-width: 0; overflow-wrap: anywhere; }
@@ -461,6 +468,51 @@ def render_scope(report: Mapping[str, Any]) -> str:
     """
 
 
+def archive_tables(platform):
+    """Keep the per-plist values paired with their own upload rules in both formats."""
+    groups = {}
+    rules = platform.get("submission_requirements")
+    if not isinstance(rules, Mapping):
+        return groups
+    checks = {"DTSDKName": "SDK", "DTXcode": "Xcode", "MinimumOSVersion": "Minimum OS"}
+    fields = {"DTSDKName": "sdk_major", "DTXcode": "xcode_major", "MinimumOSVersion": "deployment_major"}
+    for row in as_list(platform.get("build_evidence")):
+        if not isinstance(row, Mapping) or row.get("kind") != "archive":
+            continue
+        evidence = row.get("evidence")
+        path = evidence.get("path") if isinstance(evidence, Mapping) else None
+        key = str(row.get("key"))
+        rule = rules.get(fields.get(key))
+        if not isinstance(path, str) or not path or key not in checks or not isinstance(rule, Mapping):
+            continue
+        if type(rule.get("minimum")) is not int:
+            continue
+        version = str(row.get("version") or "")
+        if re.fullmatch(r"[0-9]{1,2}(?:\.[0-9]{1,2}){0,2}", version):
+            status = "Below" if int(version.split(".")[0]) < rule["minimum"] else "Meets"
+        else:
+            version, status = "Unknown", "Unresolved"
+        groups.setdefault(path, []).append((checks[key], version, str(rule["minimum"]), status))
+    return groups
+
+
+def render_archive_tables(platform):
+    tables = []
+    for path, rows in archive_tables(platform).items():
+        body = "".join(
+            f'<tr><th scope="row">{label}</th><td>{escape(observed)}</td><td>{minimum}</td>'
+            f'<td class="gate-{status.lower()}">{status}</td></tr>'
+            for label, observed, minimum, status in rows
+        )
+        tables.append(
+            f'<table class="archive-gates"><caption>Upload minimums · {escape(path)}</caption>'
+            '<thead><tr><th scope="col">Field</th><th scope="col">Observed</th>'
+            '<th scope="col">Required</th><th scope="col">Result</th></tr></thead>'
+            f'<tbody>{body}</tbody></table>'
+        )
+    return "".join(tables)
+
+
 def render_platform_review(report: Mapping[str, Any]) -> str:
     platform = report.get("platform_review")
     if not isinstance(platform, Mapping):
@@ -531,6 +583,7 @@ def render_platform_review(report: Mapping[str, Any]) -> str:
         <p class="section-intro">Runtime tests: {escape(runtime.replace("_", " "))}. Reference checked: {escape(platform.get("reference_verified_at"))} ({escape(verification.replace("_", " "))}). Optional feature adoption is not a submission requirement.</p>
         {status_details}
       </div>
+      {render_archive_tables(platform)}
       <div class="manual-grid">{''.join(build_rows) or '<p class="empty-state">No resolved build metadata supplied.</p>'}</div>
       <div class="manual-grid">{''.join(technology_rows)}</div>
       {additional}
@@ -882,6 +935,12 @@ def verify_scan_evidence(scan: Mapping[str, Any], report: Mapping[str, Any]) -> 
     for key in ("runtime_test_status", "verification_status"):
         if not isinstance(reviewed.get(key), str) or not reviewed[key].strip():
             raise ValueError(f"Missing reviewed status: {key}.")
+
+    for field in ("sdk_major", "xcode_major", "deployment_major"):
+        rules = original.get("submission_requirements", {})
+        targets = reviewed.get("submission_requirements")
+        if field in rules and (not isinstance(targets, dict) or targets.get(field) != rules[field]):
+            raise ValueError("Keep the scanner's dated submission requirements. Report policy updates separately.")
 
     def observations(platform, collection, fields):
         rows = platform.get(collection)

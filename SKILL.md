@@ -80,7 +80,7 @@ List each app and extension by exact bundle ID and source. Compare generated set
 
 ### 4. Review the platform
 
-Use the [dated sources](references/ios27-sources.md) for the applicable release channel. Compare each bundle's SDK, Xcode and minimum OS with the upload requirements. Scope upload blockers to the inspected artifact. Separate linked-SDK gates, toolchain support, runtime tests and future requirements.
+Use the [dated sources](references/ios27-sources.md) for the applicable release channel. For each bundle, cite its own plist. Show SDK, Xcode and deployment target in a table with separate Observed, Required and Result columns. Date and source the minimums. Scope upload blockers to the inspected artifact. Separate linked-SDK gates, toolchain support, runtime tests and future requirements.
 
 Assess launch declarations and scene behavior separately. Check the linked SDK and built app plist. Account for programmatic scene configuration, then test cold launch and restoration. Leave unobserved behavior manual.
 
@@ -143,7 +143,7 @@ python3 -B "$SKILL_ROOT/scripts/verify_review_quote.py" "$MESSAGE" "$ANALYSIS"
 
 For a larger case record, append `--lines FIRST:LAST` using the full message's inclusive line numbers. Check the boundaries against the original. Correct any mismatch and rerun. For inline text or private material, compare the sanitized paragraphs manually.
 
-Choose one classification and justify it with the decisive fact. Identify the rejected build when supplied. Never recommend evasion. Read the draft in isolation before delivery.
+Choose one classification and justify it with the decisive fact. Omit alternative strategies for settled cases. Identify the rejected build when supplied. Never recommend evasion. Read the draft in isolation before delivery.
 
 - **Product disputes.** Include a short evidence list inside the reply. List proposed attachments as bullets under “Supporting materials we can provide on request” with the screen, action and observable result. Claim an attachment only if supplied. Omit unverified features and provenance.
 - **Metadata.** Name the exact correction needed. Distinguish the requested remedy from any verified saved edit. Check all live localizations and leave unaffected ones unchanged. Before advising reuse of a build, confirm no binary or bundled configuration changed and that the current App Store Connect status permits the edit.
