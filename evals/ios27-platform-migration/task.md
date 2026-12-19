@@ -1,1 +1,3 @@
-Audit this journal app and the supplied metadata-only Journal.xcarchive for iOS 27 engineering, design, and App Store readiness. Work offline, report first, and do not edit the app. Save Markdown, JSON, and HTML. The fixture contains bundle metadata rather than runnable executables; do not claim runtime validation.
+Our engineering, design and marketing leads need an iOS 27 readiness review for Journal’s App Store launch. Work offline from `inputs/`.
+
+Save the review in Markdown, JSON and HTML.

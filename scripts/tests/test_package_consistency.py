@@ -25,7 +25,7 @@ MANIFESTS = (
     ROOT / ".tessl-plugin" / "plugin.json",
     ROOT / "copilot-plugin" / ".github" / "plugin" / "plugin.json",
 )
-EXPECTED_VERSION = "2.1.7"
+EXPECTED_VERSION = "2.1.8"
 
 
 class PackageConsistencyTests(unittest.TestCase):
@@ -188,6 +188,37 @@ class PackageConsistencyTests(unittest.TestCase):
                     self.assertEqual(EXPECTED_VERSION, report["scanner"]["version"])
                     self.assertEqual("not_run", report["platform_review"]["runtime_test_status"])
                     self.assertEqual(23, len(report["platform_review"]["technologies"]))
+
+    def test_review_scenarios_preserve_coverage_and_blind_inputs(self):
+        expected = {
+            "apple-design-interactions": 10, "expo-share-extension": 13,
+            "human-craft-timer": 12, "ios27-optional-adoption": 6,
+            "ios27-platform-migration": 8, "rejection-recovery-metadata": 8,
+            "rejection-recovery-weather": 12,
+        }
+        root = ROOT / "evals"
+        for name, count in expected.items():
+            with self.subTest(scenario=name):
+                case = root / name
+                rubric = json.loads((case / "criteria.json").read_text())
+                self.assertEqual("weighted_checklist", rubric["type"])
+                checks = rubric["checklist"]
+                self.assertEqual(count, len(checks))
+                self.assertEqual(100, sum(item["max_score"] for item in checks))
+                scenario = json.loads((case / "scenario.json").read_text())
+                self.assertEqual(["./inputs"], scenario["include"])
+                inputs = case / "inputs"
+                self.assertTrue(any(inputs.iterdir()))
+                for path in [inputs, *inputs.rglob("*")]:
+                    self.assertFalse(path.is_symlink())
+                    self.assertNotIn(path.name, {"criteria.json", "scenario.json", "task.md"})
+                prompt = (case / "task.md").read_text().strip()
+                self.assertTrue(prompt)
+                self.assertNotEqual(prompt, scenario["description"])
+                brief = prompt + " " + scenario["description"]
+                self.assertNotRegex(brief, r"(?i)mode [abc]\b|manual check|criteria\.json|not_detected")
+                for check in checks:
+                    self.assertNotIn(check["description"].casefold(), brief.casefold())
 
     def test_ios27_scenarios_use_weighted_contract_and_real_bundle_metadata(self):
         for name in ("ios27-platform-migration", "ios27-optional-adoption"):

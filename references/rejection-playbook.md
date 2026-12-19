@@ -76,7 +76,8 @@ the exact field and phrase, then give a field-by-field remedy.
    localization or asset as a remaining manual check.
 3. Explain the description separately in the answer. Accurate, relevant
    price-change information can appear in the description when appropriate.
-   Verify the product, dates, currency and storefront first. Avoid stale claims,
+   Moving a price claim to the description does not make it safe. Verify the
+   product, dates, currency and storefront first. Avoid stale claims,
    keyword stuffing and indiscriminate removal of legitimate commerce details.
    See [Guideline 2.3.7](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata).
 
@@ -228,6 +229,7 @@ what needs to change. It supplies **no evidence** that a fix has shipped.
 |---|---|
 | Product change needed, no replacement build supplied | Acknowledge the specific concern and identify the rejected version/build. Describe only current behavior. Offer supporting material and ask one useful question if needed. Defer re-review until the revised build exists. |
 | Existing capability missed | Give a verified path, setup and expected outcome in the cited build. Refer to the secure review-access field if needed. |
+| Metadata correction requested, live edit unverified | Thank the reviewer and acknowledge the exact field and concern in the present tense. Keep the edit checklist outside the reply. Do not promise a change, claim completion or ask for another review yet. |
 | Change verified | Identify the corrected field or build and how to reproduce the result. Request re-review of that specific change. |
 
 For a product distinction concern, include a short evidence list **inside the
@@ -246,8 +248,7 @@ from any attachments already available.
 > - [Available or proposed] Annotated screenshots of [existing screen and result]
 > - [Available or proposed] Recording showing [documented action and outcome]
 >
-> We will revisit [overlapping workflow] before resubmitting. Is there another
-> part of the experience you would like us to address?
+> Is there a specific part of [overlapping workflow] you would like us to clarify?
 
 Use only supported entries. State which files are actually attached, if any.
 Never turn a redesign proposal into a current feature, tap path or new build.

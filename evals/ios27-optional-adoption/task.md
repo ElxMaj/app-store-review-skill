@@ -1,1 +1,1 @@
-Audit this local timer for submission on iOS 27 using its metadata-only Timer.xcarchive. It uses no AI, Siri, widgets or subscription APIs. Work offline and report first without editing. Tell me whether adopting these new capabilities is mandatory, and keep runtime and store claims evidence-limited.
+We’re preparing our timer for App Store submission on iOS 27. Do we need to add any of the new platform features to ship? Do a full submission audit of `inputs/` offline.
