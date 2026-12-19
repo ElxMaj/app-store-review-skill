@@ -240,7 +240,7 @@ even when the current decision is to fix the product. Keep planned features
 in the analysis. Distinguish files actually supplied from evidence on offer.
 
 > Hello App Review Team, thank you for reviewing [version and build]. We understand
-> your concern about [specific overlap in Apple's message].
+> your concern that “[short exact clause describing the overlap]”.
 >
 > [Documented behavior] helps [audience] do [specific task]. [Acknowledge
 > the remaining gap without claiming this proves distinctiveness.]

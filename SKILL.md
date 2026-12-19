@@ -59,7 +59,7 @@ Append relevant inputs to that command. Use absolute paths.
 | Sibling app or rejected project for asset comparison | `--compare-root "$OTHER_PROJECT"` |
 | Typed metadata or Fastlane root | `--metadata "subtitle:en-US=$SUBTITLE_FILE"` or `--metadata-root "$METADATA_ROOT"` |
 
-Check each scanner signal against the smallest relevant source range. Cite the location and normalized observation. Omit surrounding text.
+Use scanner locations and normalized signals first. For context, inspect only sanitized excerpts. Never open a credential store, environment file, review account record or raw source range that may contain private values. If safe evidence is unavailable, mark the check manual and request a redacted excerpt. Cite the location and observation without copying source.
 
 ### 2. Check the release candidate
 
@@ -84,7 +84,7 @@ Use the [dated sources](references/ios27-sources.md) for the applicable release 
 
 Assess launch declarations and scene behavior separately. Check the linked SDK and built app plist. Account for programmatic scene configuration, then test cold launch and restoration. Leave unobserved behavior manual.
 
-Answer adoption questions directly. State separately whether a capability is required, whether this build uses it, and which review obligations still apply. Adopting optional APIs does not establish compliance. Trace the core workflow from first action to repeat value under 4.2 and 4.3.
+Answer adoption questions directly. State separately whether a capability is required, whether this build uses it, and which review obligations still apply. Explain why the ordinary review rules still apply with or without optional APIs. Trace the core workflow from first action to repeat value under 4.2 and 4.3.
 
 For AI claims, trace each provider and fallback. A verified Apple Private Cloud Compute route contradicts an on-device-only claim. It does not by itself establish third-party sharing. If personal data could reach a third party, name the recipient, payload and point of disclosure. Require explicit permission before transfer and a test showing no request on refusal or revocation. Keep hypothetical routes conditional. Test device eligibility separately.
 
@@ -145,11 +145,11 @@ Copy the entire sanitized message, including headings, next steps and resources.
 python3 -B "$SKILL_ROOT/scripts/verify_review_quote.py" "$MESSAGE" "$ANALYSIS"
 ```
 
-For a larger case record, append `--lines FIRST:LAST` using the full message's inclusive line numbers. Check the boundaries against the original. Correct any mismatch and rerun. For inline text or private material, compare the sanitized paragraphs manually.
+For a larger sanitized case record, append `--lines FIRST:LAST` using the full message's inclusive line numbers. Check the boundaries against the original. Correct any mismatch and rerun. For inline text or private material, compare the sanitized paragraphs manually.
 
 Choose one classification and justify it with the decisive fact. Omit alternative strategies for settled cases. Identify the rejected build when supplied. Never recommend evasion. Read the draft in isolation before delivery.
 
-- **Product disputes.** Include a short evidence list inside the reply. List proposed attachments as bullets under “Supporting materials we can provide on request” with the screen, action and observable result. Claim an attachment only if supplied. Omit unverified features and provenance.
+- **Product disputes.** Anchor the reply in one short, exact clause from the sanitized decision. Address that specific concern with verified behavior and a short evidence list. List proposed attachments as bullets under “Supporting materials we can provide on request” with the screen, action and observable result. Claim an attachment only if supplied. Omit unverified features and provenance.
 - **Metadata.** In the reply, name the affected field and show the exact correction. If unsaved or unverified, label the proposed wording clearly. Claim a completed change only after verifying the saved value. Review every live localization and change only those with the issue. Before advising reuse of a build, confirm no binary or bundled configuration changed and that the current App Store Connect status permits the edit.
 
 ## Mode C: Human-craft audit
@@ -177,4 +177,4 @@ When online and policy wording matters, check the relevant [guidelines](https://
 
 ## Handoff
 
-Reopen the deliverables. Reconcile evidence, counts, verdict and grouped fixes across formats. Return the final paths without scratch files. If writing fails, explain why and provide the report inline.
+Reopen the deliverables. Compare the scoped input snapshot if captured, reporting any changes or limits. Reconcile evidence, counts, verdict and grouped fixes across formats. Return the final paths without scratch files. If writing fails, explain why and provide the report inline.

@@ -16,7 +16,7 @@ Open a new Codex or Claude Code session in that project and ask for a review.
 
 > Audit this app before submission. Show confirmed blockers first, then what I need to check on a device. Leave my code unchanged.
 
-The first pass is read-only. Add a release archive or localized metadata when available. A source review needs no App Store Connect credentials.
+The first pass is read-only. Add a release archive or localized metadata when available. Use a sanitized checkout. The scanner skips common credential filenames and Fastlane review account folders, but cannot detect secrets embedded in other files. Keep sign-in details in App Store Connect.
 
 ## What a finding looks like
 

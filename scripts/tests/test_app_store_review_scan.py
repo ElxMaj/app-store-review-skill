@@ -5,6 +5,7 @@ import plistlib
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
@@ -195,6 +196,32 @@ class ScannerTests(unittest.TestCase):
                 [item["signal"] for item in finding["evidence"]],
             )
 
+    def test_sensitive_inputs_are_skipped_before_file_reads(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            blocked = ("fastlane/metadata/review_information/demo_password.txt",
+                       "REVIEW_INFORMATION/config.json", ".env.production.json", ".aws/config.yml",
+                       "Config/Secrets.xcconfig", "credentials.json", "AuthKey_example.p8")
+            for name in blocked:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("private sentinel")
+            (root / "Release.xcconfig").write_text("IPHONEOS_DEPLOYMENT_TARGET = 17.0;")
+            original = Path.open
+            def reject_private(path, *args, **kwargs):
+                self.assertNotIn(path.relative_to(root).as_posix(), blocked)
+                return original(path, *args, **kwargs)
+
+            with patch.object(Path, "open", reject_private):
+                ctx = ScanContext(root, True, [], None)
+                report = run_scan(ctx)
+                self.assertEqual(ctx.files, [root / "Release.xcconfig"])
+                self.assertNotIn("private sentinel", json.dumps(report))
+                self.assertTrue(any("credential" in x for x in report["limitations"]))
+                for name in blocked:
+                    with self.subTest(name=name), self.assertRaisesRegex(ValueError, "sanitized"):
+                        scan(root, metadata_specs=["subtitle:en-US=" + name])
+
     def test_metadata_discovery_is_strict_and_reports_coverage(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -243,7 +270,7 @@ class ScannerTests(unittest.TestCase):
             report = scan(Path(temporary))
 
             self.assertEqual("2026-10-09", report["policy_verified_at"])
-            self.assertEqual("2.1.20", report["scanner"]["version"])
+            self.assertEqual("2.1.21", report["scanner"]["version"])
 
     def test_metadata_report_discloses_language_live_state_and_visual_limits(self):
         with tempfile.TemporaryDirectory() as temporary:
