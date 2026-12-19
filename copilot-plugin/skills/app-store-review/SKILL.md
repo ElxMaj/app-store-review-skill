@@ -26,9 +26,9 @@ Honor requested names, formats and destinations, including chat-only replies. Ot
 
 | Mode | Trigger | Load |
 |---|---|---|
-| A. Pre-submission audit | A repository, build, metadata set, feature spec, or iOS upgrade is being prepared | [Checklist](references/guidelines-checklist.md), [frameworks](references/frameworks.md), [platform readiness](references/ios27-readiness.md) |
+| A. Pre-submission audit | A repository, build, metadata set, feature spec, or iOS upgrade is being prepared | Feature checklist (Mode A), [frameworks](references/frameworks.md), [platform readiness](references/ios27-readiness.md) |
 | B. Rejection recovery | The user supplies a rejection, asks why it happened, or needs a reply or appeal | [Rejection playbook](references/rejection-playbook.md) |
-| C. Human-craft audit | The user requests an audit of 4.3(b), templates, low effort, AI slop, differentiation, product polish, Apple design, Human Interface Guidelines, motion, gestures, materials, haptics, accessibility, or iPad adaptation | [Craft audit](references/human-craft-audit.md) |
+| C. Human-craft audit | The user requests an audit of 4.3(b), templates, low effort, AI slop, differentiation, product polish, Apple design, Human Interface Guidelines, motion, gestures, materials, haptics, accessibility, or iPad adaptation | Craft guide (Mode C) |
 
 Use A then C for a full pre-launch review. For B, use relevant A or C checks to support the decision without appending another audit. Exclude standalone SwiftUI implementation and debugging.
 
@@ -80,10 +80,11 @@ List each app and extension by exact bundle ID and source. Compare generated set
 
 ### 4. Review the platform
 
-Use [dated sources](references/ios27-sources.md) per release channel. Separate upload minima, toolchain support, linked-SDK gates, runtime tests and future requirements. Scope static blockers to the inspected artifact. Keep actual upload outcomes manual until validated.
+Use the [dated sources](references/ios27-sources.md) for the applicable release channel. Compare each bundle's SDK, Xcode and minimum OS with the upload requirements. Scope upload blockers to the inspected artifact. Separate linked-SDK gates, toolchain support, runtime tests and future requirements.
 
-- **Adoption.** Distinguish mandatory behavior, optional features and observed use. Adopting optional APIs does not establish compliance. Trace repeat value under 4.2 and 4.3.
-- **AI.** Map each provider and fallback to recipient, payload and device eligibility. For third-party personal data transfers, verify disclosure and explicit permission before transmission. Test refusal and revocation. Keep hypothetical routes conditional.
+Assess launch declarations and scene behavior separately. Check the linked SDK and built app plist. Account for programmatic scene configuration, then test cold launch and restoration. Leave unobserved behavior manual.
+
+Answer adoption questions directly. State separately whether a capability is required, whether this build uses it, and which review obligations still apply. Adopting optional APIs does not establish compliance. Trace the core workflow from first action to repeat value under 4.2 and 4.3. For AI claims, trace each provider and fallback. If personal data could reach a third party, name the recipient, payload and point of disclosure. Require explicit permission before transfer and a test showing no request on refusal or revocation. Keep hypothetical routes conditional. Test device eligibility separately.
 
 ## Mode A: Pre-submission audit
 
@@ -93,7 +94,7 @@ Start the report with this line before any configuration findings.
 Mode A: Pre-submission audit
 ```
 
-Select checks from the feature table. Review untyped copy even when the scanner found zero typed files. Keep `not_detected` for unobserved technologies. A product description can inform the adoption decision but cannot establish what the shipping binary includes.
+Select checks from [Route by feature](references/guidelines-checklist.md). Review untyped copy even when the scanner found zero typed files. Keep `not_detected` for unobserved technologies. A product description can inform the adoption decision but cannot establish what the shipping binary includes.
 
 Open with one verdict:
 
@@ -134,22 +135,22 @@ Apple's message (verbatim):
 Response classification: <FIX | CLARIFY | APPEAL | REQUEST INTERPRETATION>
 ```
 
-Quote every paragraph through the final resource, excluding developer notes. Set `MESSAGE` to the sanitized file and `ANALYSIS` to the saved report. Run the [quote checker](scripts/verify_review_quote.py).
+Copy the entire sanitized message, including headings, next steps and resources. Keep developer notes outside the quote. For a sanitized file, set `MESSAGE` to its path and `ANALYSIS` to the saved analysis. Run the [quote checker](scripts/verify_review_quote.py) before handoff.
 
 ```bash
 python3 -B "$SKILL_ROOT/scripts/verify_review_quote.py" "$MESSAGE" "$ANALYSIS"
 ```
 
-For mixed records, append `--lines FIRST:LAST` spanning the complete message, inclusive. Correct mismatches and rerun. Compare inline or sensitive material manually after redaction.
+For a larger case record, append `--lines FIRST:LAST` using the full message's inclusive line numbers. Check the boundaries against the original. Correct any mismatch and rerun. For inline text or private material, compare the sanitized paragraphs manually.
 
-After the full quote, give one decision, its evidence, the next steps and a paste-ready reply. Identify the rejected build when supplied. Never recommend evasion.
+Choose one classification and justify it with the decisive fact. Identify the rejected build when supplied. Never recommend evasion. Read the draft in isolation before delivery.
 
-- **Product disputes.** In the reply, list proposed attachments under “Supporting materials we can provide on request” with screen, action and observable result. Claim only actual attachments and verified features.
-- **Metadata.** State the correction required and any verified edit separately. Inspect all live locales. Change only affected ones. Spell out both conditions for reusing a build. Neither the binary nor bundled configuration may have changed, and App Store Connect must permit the edit.
+- **Product disputes.** Include a short evidence list inside the reply. List proposed attachments as bullets under “Supporting materials we can provide on request” with the screen, action and observable result. Claim an attachment only if supplied. Omit unverified features and provenance.
+- **Metadata.** Name the exact correction needed. Distinguish the requested remedy from any verified saved edit. Check all live localizations and leave unaffected ones unchanged. Before advising reuse of a build, confirm no binary or bundled configuration changed and that the current App Store Connect status permits the edit.
 
 ## Mode C: Human-craft audit
 
-For screens, interaction recordings or design questions, also apply [Apple design checks](references/apple-design-review.md) within the same five dimensions.
+Read the [craft guide](references/human-craft-audit.md). For screens, interaction recordings or design questions, also apply [Apple design checks](references/apple-design-review.md) within the same five dimensions.
 
 Start a dedicated audit or the craft section of a combined report with these six lines.
 
@@ -172,4 +173,4 @@ When online and policy wording matters, check the relevant [guidelines](https://
 
 ## Handoff
 
-Reopen the deliverables. Reconcile evidence, counts, verdict and grouped fixes across formats. Read any sendable reply on its own. Return the final paths without scratch files. If writing fails, explain why and provide the report inline.
+Reopen the deliverables. Reconcile evidence, counts, verdict and grouped fixes across formats. Return the final paths without scratch files. If writing fails, explain why and provide the report inline.
