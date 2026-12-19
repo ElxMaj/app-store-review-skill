@@ -25,7 +25,7 @@ MANIFESTS = (
     ROOT / ".tessl-plugin" / "plugin.json",
     ROOT / "copilot-plugin" / ".github" / "plugin" / "plugin.json",
 )
-EXPECTED_VERSION = "2.1.16"
+EXPECTED_VERSION = "2.1.17"
 
 
 class PackageConsistencyTests(unittest.TestCase):
