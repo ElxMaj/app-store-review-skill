@@ -271,7 +271,7 @@
   ],
   "scanner": {
     "name": "app_store_review_scan",
-    "version": "2.1.15"
+    "version": "2.1.16"
   },
   "disclaimer": "Fictional sample based on public guidance. Approval is not guaranteed. Not affiliated with Apple.",
   "platform_review": {

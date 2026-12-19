@@ -17,11 +17,12 @@ Identify what could stop the submitted build, what the reviewer can reproduce an
 
 ## Choose the mode
 
-A request for a rejection diagnosis and reply always uses Mode B, even when the only input is a message. Answer standalone factual questions directly. For a review, read the applicable references in full and deliver the report before any fixes.
+Answer narrow factual questions directly. For reviews, read the matching guides and report before fixing.
 
-- Honor explicit output names, formats and destinations. For chat-only or no-file requests, return the report inline.
-- With no output preference, save one Markdown file in the working directory. For Mode B, write the analysis and sendable draft under separate headings in `rejection-recovery.md`. For audits, write `app-store-review-report.md`. Work outside supplied inputs and preserve existing files. If inside the app, use a separate writable report directory.
-- Before handing off, reopen the saved files and verify the evidence against the originals. Return the paths. If writing fails, provide the full report inline and explain the limitation.
+Honor requested names, formats and destinations, including chat-only replies. Otherwise save one Markdown file outside the supplied app, in the working directory when possible. Preserve existing files.
+
+- Audits use `app-store-review-report.md`.
+- Rejections use `rejection-recovery.md` with separate analysis and draft, even for message-only submissions.
 
 | Mode | Trigger | Load |
 |---|---|---|
@@ -29,9 +30,7 @@ A request for a rejection diagnosis and reply always uses Mode B, even when the 
 | B. Rejection recovery | The user supplies a rejection, asks why it happened, or needs a reply or appeal | [Rejection playbook](references/rejection-playbook.md) |
 | C. Human-craft audit | The user requests an audit of 4.3(b), templates, low effort, AI slop, differentiation, product polish, Apple design, Human Interface Guidelines, motion, gestures, materials, haptics, accessibility, or iPad adaptation | [Craft audit](references/human-craft-audit.md) |
 
-Run A then C for a full pre-launch review. Run B then the relevant parts of A or C when a rejection exposes a product or configuration gap.
-
-Exclude standalone SwiftUI implementation and debugging requests.
+Use A then C for a full pre-launch review. After B, apply relevant A or C checks. Exclude standalone SwiftUI implementation and debugging.
 
 ## Evidence and severity
 
@@ -44,7 +43,7 @@ Exclude standalone SwiftUI implementation and debugging requests.
 
 ### 1. Discover
 
-Confirm app-project evidence at the supplied root. For a message, description, screenshots or metadata alone, review those materials directly. Never scan an unrelated directory or the skill installation.
+Confirm the project root. For a read-only audit, capture a scoped input snapshot for the handoff comparison when possible. For a message, description, screenshots or metadata alone, review those materials directly. Never scan an unrelated directory or the skill installation.
 
 Set `SKILL_ROOT` to the trusted installation containing this SKILL.md and `PROJECT` to the absolute app root. Run the [scanner](scripts/app_store_review_scan.py) in place with its [archive reader](scripts/ios_platform_review.py). Collect intermediate evidence on stdout, then write the reviewed deliverables.
 
@@ -64,7 +63,7 @@ Check each scanner signal against the smallest relevant source range. Cite the l
 
 ### 2. Check the release candidate
 
-Identify the version, build, target, region and localization before reconciling sources. Record mismatches explicitly. Compare the same candidate throughout.
+Match version, build, target, region and locale. Flag mismatches.
 
 | Signal | Evidence that decides it |
 |---|---|
@@ -81,13 +80,14 @@ List each app and extension by exact bundle ID and source. Compare generated set
 
 ### 4. Review the platform
 
-Use the [dated sources](references/ios27-sources.md) for the applicable release channel. Compare each bundle's SDK, Xcode and minimum OS with the upload requirements. Scope upload blockers to the inspected artifact. Separate linked-SDK gates, toolchain support, runtime tests and future requirements.
+Use [dated sources](references/ios27-sources.md) per release channel. Separate upload minima, toolchain support, linked-SDK gates, runtime tests and future requirements. Scope static blockers to the inspected artifact. Keep actual upload outcomes manual until validated.
 
-Answer adoption questions directly. State separately whether a capability is required, whether this build uses it, and which review obligations still apply. Adopting optional APIs does not establish compliance. Trace the core workflow from first action to repeat value under 4.2 and 4.3. For AI claims, trace each provider and fallback. If personal data could reach a third party, name the recipient, payload and point of disclosure. Require explicit permission before transfer and a test showing no request on refusal or revocation. Keep hypothetical routes conditional. Test device eligibility separately.
+- **Adoption.** Distinguish mandatory behavior, optional features and observed use. Adopting optional APIs does not establish compliance. Trace repeat value under 4.2 and 4.3.
+- **AI.** Map each provider and fallback to recipient, payload and device eligibility. For third-party personal data transfers, verify disclosure and explicit permission before transmission. Test refusal and revocation. Keep hypothetical routes conditional.
 
 ## Mode A: Pre-submission audit
 
-Start every Mode A deliverable with this exact line before any configuration finding or narrative:
+Start the report with this line before any configuration findings.
 
 ```text
 Mode A: Pre-submission audit
@@ -101,7 +101,7 @@ Open with one verdict:
 - `NEEDS REVIEW`: warnings or essential manual checks remain.
 - `NOT READY`: one or more confirmed blockers exist.
 
-Follow the [report contract](references/report-contract.md) for section order, finding fields, JSON and reviewer paths. Preserve scanner IDs. Base the final JSON on the full scan when available, retaining `platform_review`, bundle comparisons and the dated `release_watchlist`. Reconcile evidence, counts, verdict and grouped fixes across formats. Keep scratch files outside the handoff.
+Follow the [report contract](references/report-contract.md) for section order, fields and reviewer paths. Build reviewed JSON from the full scan, preserving IDs, `platform_review`, bundle comparisons and `release_watchlist`.
 
 ### When a visual report is requested
 
@@ -111,7 +111,7 @@ Set `FINAL_JSON` and `FINAL_HTML` to the requested output paths. Use the [render
 python3 -B "$SKILL_ROOT/scripts/render_app_store_report.py" "$FINAL_JSON" --output "$FINAL_HTML"
 ```
 
-For an archive review, pipe the original scanner command with the same arguments into the renderer with `--verify-scan` before writing HTML. This checks that the reviewed JSON still contains the original observations. See the report contract for the pipeline and its limits.
+For archives, pipe the same scan into the renderer with `--verify-scan` as shown in the report contract. Reconcile mismatches before export.
 
 Check wrapping at 390 and 1440 px, keyboard order, contrast, light/dark mode and print. Mark unreviewed output preliminary. End the Markdown handoff with this block.
 
@@ -134,18 +134,18 @@ Apple's message (verbatim):
 Response classification: <FIX | CLARIFY | APPEAL | REQUEST INTERPRETATION>
 ```
 
-Copy the entire sanitized message, including headings, next steps and resources. Keep developer notes outside the quote. For a sanitized file, set `MESSAGE` to its path and `ANALYSIS` to the saved analysis. Run the [quote checker](scripts/verify_review_quote.py) before handoff.
+Quote every paragraph through the final resource, excluding developer notes. Set `MESSAGE` to the sanitized file and `ANALYSIS` to the saved report. Run the [quote checker](scripts/verify_review_quote.py).
 
 ```bash
 python3 -B "$SKILL_ROOT/scripts/verify_review_quote.py" "$MESSAGE" "$ANALYSIS"
 ```
 
-For a larger case record, append `--lines FIRST:LAST` using the full message's inclusive line numbers. Check the boundaries against the original. Correct any mismatch and rerun. For inline text or private material, compare the sanitized paragraphs manually.
+For mixed records, append `--lines FIRST:LAST` spanning the complete message, inclusive. Correct mismatches and rerun. Compare inline or sensitive material manually after redaction.
 
-Choose one classification and justify it with the decisive fact. Identify the rejected build when supplied. Never recommend evasion. Read the draft in isolation before delivery.
+Justify one classification with the decisive fact. Identify the rejected build when supplied. Never recommend evasion.
 
-- **Product disputes.** Include a short evidence list inside the reply. List proposed attachments as bullets under “Supporting materials we can provide on request” with the screen, action and observable result. Claim an attachment only if supplied. Omit unverified features and provenance.
-- **Metadata.** Name the exact correction needed. Distinguish the requested remedy from any verified saved edit. Check all live localizations and leave unaffected ones unchanged. Before advising reuse of a build, confirm no binary or bundled configuration changed and that the current App Store Connect status permits the edit.
+- **Product disputes.** In the reply, list proposed attachments under “Supporting materials we can provide on request” with screen, action and observable result. Claim only actual attachments and verified features.
+- **Metadata.** State the correction required and any verified edit separately. Inspect all live locales. Change only affected ones. Build reuse requires unchanged binary and bundled configuration plus an editable App Store Connect status.
 
 ## Mode C: Human-craft audit
 
@@ -162,8 +162,14 @@ Microcopy and states: <DISTINCT | CREDIBLE | GENERIC | HIGH RISK | UNVERIFIED>
 Product page: <DISTINCT | CREDIBLE | GENERIC | HIGH RISK | UNVERIFIED>
 ```
 
-For similarity concerns, cite the applicable 4.3(b) revision and its date from the craft audit guide. Explain whether a new submission in a mature category offers a meaningfully different or improved experience. Compare the first useful outcome with the category norm. Assess 4.3(a) portfolio duplication separately. Record the source verification date separately from the revision date. Rank five interventions by product impact, each with evidence, rationale, one effort size (S, M or L) and a testable result.
+For similarity concerns, cite the dated 4.3(b) revision in the craft guide. Compare the first useful outcome with mature-category alternatives for meaningful differences or improvements. Assess 4.3(a) portfolio duplication separately.
+
+Rank exactly five interventions in one list. Give evidence, rationale, effort (S, M or L) and an observable test for each.
 
 ## Current-policy check
 
 When online and policy wording matters, check the relevant [guidelines](https://developer.apple.com/app-store/review/guidelines/), [requirements](https://developer.apple.com/news/upcoming-requirements/), App Store Connect Help or release notes on developer.apple.com. Record dates, URLs and channels. Offline, use the bundled source dates and list what needs rechecking.
+
+## Handoff
+
+Reopen the deliverables. Reconcile evidence, counts, verdict and grouped fixes across formats. Read any sendable reply on its own. Return the final paths without scratch files. If writing fails, explain why and provide the report inline.

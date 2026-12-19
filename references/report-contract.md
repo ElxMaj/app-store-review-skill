@@ -39,6 +39,8 @@ End with an explicit **Fix plan**. Keep the same three groups in each format, ev
 
 In each applicable group, identify the affected target or locale, the change or check, and the observable result needed to close it. When no blocker exists, lead with the remaining release checks. Keep implementation subject to approval.
 
+When possible compare input paths, sizes and modification times before and after the audit, excluding output files. Report the scope of the comparison. A metadata comparison cannot prove byte equality. Do not claim a clean comparison unless performed.
+
 For multi-format handoffs, reconcile the finished files against the scan:
 
 1. Match each target by bundle ID and plist path. Check values, effective dates
@@ -114,7 +116,7 @@ Emit UTF-8 JSON with this top-level shape:
   "limitations": [],
   "scanner": {
     "name": "app_store_review_scan",
-    "version": "2.1.15"
+    "version": "2.1.16"
   }
 }
 ```
