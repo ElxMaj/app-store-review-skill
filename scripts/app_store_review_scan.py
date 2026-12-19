@@ -26,7 +26,7 @@ from render_app_store_report import render_report_html
 from ios_platform_review import ArchiveEvidence, collect_platform_review, read_archive
 
 
-VERSION = "2.1.17"
+VERSION = "2.1.18"
 POLICY_VERIFIED_AT = "2026-10-09"
 
 DEFAULT_IGNORED_DIRS = {

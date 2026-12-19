@@ -16,26 +16,6 @@ Response classification: <exactly one of FIX, CLARIFY, APPEAL, REQUEST INTERPRET
 
 Do not rename the classification, add adjectives to it, or replace evidence-confidence labels with strength ratings.
 
-## Keep the recovery usable
-
-For a single issue, aim for a page of analysis after the full quote. Use the
-rest of this guide to decide what matters. Expand only for separate findings
-or evidence that changes the decision.
-
-- **Decision.** Give the decisive observation, the applicable rule and the
-  practical consequence in one paragraph. Preserve evidence labels. Explain
-  a neighboring rule only when confusing the two would change the remedy.
-- **Before resubmission.** Give an ordered list of actions. Pair each with
-  the evidence that would close it. Put any unknowns beside the step they
-  affect. For a metadata issue, state both same-build conditions in this list.
-- **Reply.** Address App Review directly. Include current facts and one
-  concrete next step. Keep internal checks, links to the playbook, alternative
-  strategies and unsupported claims out of this section.
-
-Keep the original message in the analysis even when the reply is a separate
-file. Skip generic checklists, timelines and escalation advice unrelated to
-the decision.
-
 ## Contents
 
 1. Build the case record
