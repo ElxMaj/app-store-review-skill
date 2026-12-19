@@ -31,6 +31,11 @@ SUBMISSION_REQUIREMENTS = {
     "deployment_major": {"minimum": 13, "effective_at": "2026-09-09", "source": REQUIREMENTS_URL},
 }
 
+# Separate from App Store upload policy. Minor releases can have different ceilings.
+XCODE_TARGET_FLOORS = {26: 15, 27: 15}
+XCODE_TARGET_SOURCE = "https://developer.apple.com/xcode/system-requirements"
+XCODE_TARGET_CHECKED = "2026-12-19"
+
 UPLOAD_CHECKS = (
     ("DTSDKName", "sdk_major", "ASR-UPLOAD-SDK", "Archive uses an SDK below the submission minimum",
      "Update the build toolchain at its authored CI/Xcode source and rebuild with a supported iOS SDK."),
@@ -317,6 +322,22 @@ def collect_platform_review(ctx: Any, archive: ArchiveEvidence) -> Dict[str, Any
             result = "unresolved" if major is None else "below_minimum" if major < floor else "meets_minimum"
             row.update(bundle_kind=bundle["kind"], requirement=requirement, comparison=result,
                        assessment=f"Upload minimum {floor} ({rule['effective_at']}): {result.replace('_', ' ')}.")
+            if key == "MinimumOSVersion":
+                tool = version_major(normalized_version("DTXcode", values.get("DTXcode")))
+                lower = XCODE_TARGET_FLOORS.get(tool)
+                if lower is None or major is None:
+                    row["toolchain_floor"] = {"status": "unresolved"}
+                    row["assessment"] += " Verify the deployment range against the exact CI toolchain."
+                else:
+                    status = "below_floor" if major < lower else "meets_floor"
+                    row["toolchain_floor"] = {
+                        "xcode_major": tool, "minimum": lower, "status": status,
+                        "source": XCODE_TARGET_SOURCE, "checked": XCODE_TARGET_CHECKED,
+                    }
+                    row["assessment"] += (
+                        f" Xcode {tool} deployment floor: iOS {lower} ({status.replace('_', ' ')})."
+                        " Verify the full range for the exact Xcode release."
+                    )
             if result == "below_minimum":
                 # A finding can span several bundles. Keep each value with its own path.
                 blocker(finding_id, title, signal(path, f"{key} = {row['version']}"),

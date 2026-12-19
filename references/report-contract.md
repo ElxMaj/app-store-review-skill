@@ -79,7 +79,7 @@ Emit UTF-8 JSON with this top-level shape:
   "limitations": [],
   "scanner": {
     "name": "app_store_review_scan",
-    "version": "2.1.10"
+    "version": "2.1.11"
   }
 }
 ```
@@ -149,6 +149,12 @@ For archive rows, `bundle_kind` identifies the app or extension and `requirement
 links to the dated entry in `submission_requirements`. The `comparison` is
 `meets_minimum`, `below_minimum` or `unresolved` for that one field only.
 Retain the per-row `assessment` and the app SDK row's `launch_keys_present`.
+Read `MinimumOSVersion` twice. The row's `comparison` checks the upload rule.
+Its `toolchain_floor` checks just the lower end of that bundle's Xcode deployment
+range. Investigate `below_floor` against the CI log and Deployment Targets column
+for the exact release. A lower-bound match alone cannot confirm full support.
+Keep an unresolved value manual and never infer it from another bundle.
+
 A declared key still needs resource verification. Keep the scene lifecycle
 check manual until tested, even after fixing a missing launch declaration.
 
