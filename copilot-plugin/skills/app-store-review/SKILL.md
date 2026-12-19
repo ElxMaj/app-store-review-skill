@@ -132,9 +132,18 @@ Apple's message (verbatim):
 Response classification: <FIX | CLARIFY | APPEAL | REQUEST INTERPRETATION>
 ```
 
-Choose one classification and justify it with the decisive fact. Omit alternate strategies when the evidence settles the issue. For a pending fix, acknowledge the gap without promising future work. For product disputes, include a short evidence list inside the reply itself. List proposed attachments as bullets under “Supporting materials we can provide on request” with the screen, action and observable result. Claim an attachment only if supplied. For metadata, name the exact correction needed in the reply. Distinguish the requested remedy from any verified saved edit. Limit the plan to affected fields and locales. Identify the rejected build when supplied. Keep speculative features, anecdotes and unverified provenance out of the sendable reply. Never recommend evasion.
+Copy the entire sanitized message, including headings, next steps and resources. Keep developer notes outside the quote. For a sanitized file, set `MESSAGE` to its path and `ANALYSIS` to the saved analysis. Run the [quote checker](scripts/verify_review_quote.py) before handoff.
 
-Copy the complete sanitized message as one block, including headings, next steps and resources. Compare paragraph by paragraph before sending the draft to the developer. Read the draft in isolation. Check that the reviewer can identify the issue, build when known, supporting material and next step without seeing the private analysis.
+```bash
+python3 -B "$SKILL_ROOT/scripts/verify_review_quote.py" "$MESSAGE" "$ANALYSIS"
+```
+
+For a larger case record, append `--lines FIRST:LAST` using the full message's inclusive line numbers. Check the boundaries against the original. Correct any mismatch and rerun. For inline text or private material, compare the sanitized paragraphs manually.
+
+Choose one classification and justify it with the decisive fact. Identify the rejected build when supplied. Never recommend evasion. Read the draft in isolation before delivery.
+
+- **Product disputes.** Include a short evidence list inside the reply. List proposed attachments as bullets under “Supporting materials we can provide on request” with the screen, action and observable result. Claim an attachment only if supplied. Omit unverified features and provenance.
+- **Metadata.** Name the exact correction needed. Distinguish the requested remedy from any verified saved edit. Check all live localizations and leave unaffected ones unchanged. Before advising reuse of a build, confirm no binary or bundled configuration changed and that the current App Store Connect status permits the edit.
 
 ## Mode C: Human-craft audit
 
