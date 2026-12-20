@@ -2,7 +2,7 @@
 
 **Check an iOS or iPadOS app before you submit it.** The skill traces potential blockers to the file, target or store listing involved. If Apple has already rejected a build, it helps you decide what to change and drafts a reply.
 
-[Sample report](https://elxmaj.github.io/app-store-review-skill/report/) · [Report JSON](https://elxmaj.github.io/app-store-review-skill/report/parceltrack-report.json) · [Product page](https://elxmaj.github.io/app-store-review-skill/) · [Install options](INSTALL.md)
+[Sample report](https://elxmaj.github.io/app-store-review-skill/report/) · [Report JSON](https://elxmaj.github.io/app-store-review-skill/report/parceltrack-report.json) · [Product page](https://elxmaj.github.io/app-store-review-skill/) · [Install options](INSTALL.md) · [Privacy](PRIVACY.md)
 
 ## Quick start
 
@@ -12,7 +12,7 @@ Run this in your app’s project directory.
 npx skills add ElxMaj/app-store-review-skill
 ```
 
-Open a new Codex or Claude Code session in that project and ask for a review.
+Open a new Codex, Claude Code or Cursor session in that project and ask for a review.
 
 > Audit this app before submission. Show confirmed blockers first, then what I need to check on a device. Leave my code unchanged.
 

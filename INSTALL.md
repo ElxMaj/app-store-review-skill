@@ -56,3 +56,9 @@ npx tessl install maj-labs/app-store-review
 ```
 
 The skill does not need credentials for a source audit. Keep App Store Connect credentials, signing material, private rejection attachments, and customer data out of prompts and issue reports.
+
+## Cursor
+
+From the app project, run `npx skills add ElxMaj/app-store-review-skill --agent cursor` to install the skill directly. Start a new Agent conversation and ask for an App Store submission audit. The Cursor plugin uses the same self-contained skill as Copilot, with four Python tools and ten reference guides. The slash command in this repository is specific to Claude Code.
+
+Review the [privacy notice](PRIVACY.md) and [MIT license](LICENSE) before using the skill with a project.
