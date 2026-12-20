@@ -1,0 +1,16 @@
+{
+  "name": "app-store-review",
+  "displayName": "App Store Review by Maj Labs",
+  "version": "2.1.21",
+  "description": "Check iOS and iPadOS builds against source and store metadata. Trace findings to files and draft replies to App Review rejections.",
+  "author": { "name": "Elie Majorel" },
+  "homepage": "https://elxmaj.github.io/app-store-review-skill/",
+  "repository": "https://github.com/ElxMaj/app-store-review-skill",
+  "license": "MIT",
+  "logo": "site/assets/review-gate-mark.svg",
+  "category": "developer-tools",
+  "keywords": ["ios", "ipados", "app-store-review", "testflight", "xcode", "expo", "react-native", "flutter", "accessibility"],
+  "skills": "./copilot-plugin/skills/",
+  "commands": [],
+  "agents": []
+}
