@@ -10,7 +10,9 @@ Add App Review Companion from the Claude directory. Start a conversation with on
 - “Here is a redacted rejection. Explain whether to fix, clarify or appeal, and draft a reply.”
 - “Read this sanitized build report and give me a device test plan for each unverified permission.”
 
-This edition contains one guided review skill. It has no executable scanner, report renderer, external connector or account setup. Descriptions of scanner output in the guides help interpret evidence you supply. The [full GitHub edition](https://github.com/ElxMaj/app-store-review-skill/releases/tag/v2.1.21) includes separate local tools for automated build inspection and HTML generation.
+In Claude Code, the existing `/app-store-review:review` command starts the guided review. For example, try `/app-store-review:review Check this redacted rejection and draft a reply.`
+
+This edition contains one guided review skill and its shortcut. It has no executable scanner, report renderer, external connector or account setup. Descriptions of scanner output in the guides help interpret evidence you supply. The [full GitHub edition](https://github.com/ElxMaj/app-store-review-skill/releases/tag/v2.1.21) includes separate local tools for automated build inspection and HTML generation.
 
 ## Privacy and limitations
 

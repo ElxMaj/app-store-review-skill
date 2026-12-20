@@ -64,7 +64,7 @@ List each app and extension by exact bundle ID and source. Compare generated set
 
 Use the [dated sources](references/ios27-sources.md) for the applicable release channel. For each bundle, cite its own plist. Show SDK, Xcode and deployment target in a table with separate Observed, Required and Result columns. Date and source the minimums. Scope upload blockers to the inspected artifact. Separate linked-SDK gates, toolchain support, runtime tests and future requirements.
 
-Assess launch declarations and scene behavior separately. Check the linked SDK and built app plist. Account for programmatic scene configuration, then test cold launch and restoration. Leave unobserved behavior manual.
+Assess launch declarations and scene behavior separately. Check the linked SDK and built app plist. Account for programmatic scene configuration, then list the cold launch and restoration tests for the developer. Leave unobserved behavior manual.
 
 Answer adoption questions directly. State separately whether a capability is required, whether this build uses it, and which review obligations still apply. Explain why the ordinary review rules still apply with or without optional APIs. Trace the core workflow from first action to repeat value under 4.2 and 4.3.
 
