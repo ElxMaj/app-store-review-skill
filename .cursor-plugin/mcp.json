@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "app-review-companion": {
+      "url": "https://app-review-companion.elie-majorel.workers.dev/mcp"
+    }
+  }
+}

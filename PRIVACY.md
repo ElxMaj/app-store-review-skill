@@ -6,11 +6,11 @@ The skill helps developers review iOS and iPadOS projects, store listings and re
 
 The agent may read the project files, build metadata, screenshots, store copy and messages you make available to answer your request. The bundled Python scanner runs in the environment where you invoke it. It reads files and archive metadata without executing your app. Filename exclusions cannot catch private values embedded in other files.
 
-The local skill includes no analytics, hosted backend, account connection or tool that sends these inputs to Maj Labs or Apple. The publisher receives and retains no copy through the plugin. Your AI provider or workspace may process and retain prompts, files and outputs under its own policies and settings. If the agent checks current public guidance online, the sites it visits may receive ordinary web requests.
+The local skill includes no analytics, hosted backend, account connection or tool that sends these inputs to Maj Labs or Apple. The local scanner does not send copies of these inputs to the publisher. Your AI provider or workspace may process and retain prompts, files and outputs under its own policies and settings. If the agent checks current public guidance online, the sites it visits may receive ordinary web requests.
 
 ## Optional remote tools
 
-[App Review Companion](mcp/README.md) runs separately. The local scanner does not call it. If you connect the hosted MCP service, your client sends predefined values such as the permission type, evidence states and Apple reason codes to a Cloudflare Worker operated by Maj Labs UG. See the [service privacy policy](https://app-review-companion.elie-majorel.workers.dev/privacy) for processing and retention details.
+[App Review Companion](mcp/README.md) runs separately. The Cursor plugin includes its connection settings. The local scanner does not call it. Connecting to the server sends network and protocol information for discovery. When a tool is called, your client sends predefined values such as the permission type, evidence states and Apple reason codes to a Cloudflare Worker operated by Maj Labs UG. See the [service privacy policy](https://app-review-companion.elie-majorel.workers.dev/privacy) for processing and retention details.
 
 ## Reports and control
 
