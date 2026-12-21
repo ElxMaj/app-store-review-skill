@@ -7,12 +7,17 @@ const origin = 'https://www.claudepluginhub.com';
 const owner = origin + '/settings/owned-plugins/elxmaj-app-store-review';
 const repository = 'elxmaj/app-store-review-skill';
 
-function canRequest(text, sha) {
-  if (/queued|re-sync (in progress|pending)/i.test(text)) return false;
-  const last = text.match(/Re-synced [^\n]*?from commit ([a-f0-9]{7,40})\b/i);
-  if (!last || sha.startsWith(last[1])) return false;
-  const activity = text.match(/Re-sync (requested|finished|failed)/i);
-  return !activity || activity[1].toLowerCase() === 'finished';
+const importStatus = /Re-synced\s+.+?from commit\s+([a-f0-9]{7,40})\b/i;
+const activityStatus = /Re-sync (requested|finished|failed)\b/i;
+
+function ownerState(text, sha) {
+  if (/queued|re-sync (in progress|pending)/i.test(text)) return 'pending';
+  const last = text.match(importStatus);
+  const activity = text.match(activityStatus);
+  if (!last || !activity) return 'incomplete';
+  if (sha.startsWith(last[1])) return 'already imported';
+  if (activity[1].toLowerCase() !== 'finished') return 'previous request unresolved';
+  return 'eligible';
 }
 
 async function run() {
@@ -74,18 +79,20 @@ async function run() {
     const button = role('button', 'Re-sync');
     await button.waitFor();
     console.log('Verified owner, repository and free Re-sync control.');
-    const status = await page.locator('body').innerText();
+    // The control renders before the import receipt and activity list.
+    stage = 'waiting for the last import receipt';
+    await page.getByText(importStatus).waitFor();
+    stage = 'waiting for recent owner activity';
+    await page.getByText(activityStatus).first().waitFor();
+    const state = ownerState(await page.locator('body').innerText(), GITHUB_SHA);
+    console.log('Owner history:', state);
+    if (state === 'incomplete') throw Error();
     if (MODE === 'probe') {
-      console.log(canRequest(status, GITHUB_SHA)
-        ? 'Owner history permits an import if the public versions fall behind.'
-        : 'No eligible change in owner history.');
       console.log('Login test only. No re-sync requested.');
       return;
     }
-
-    stage = 'checking for an existing request or import';
-    if (!canRequest(status, GITHUB_SHA)) {
-      console.log('Existing import, pending request or unclear status. Only checking public versions.');
+    if (state !== 'eligible') {
+      console.log('Only checking public versions.');
       return;
     }
     stage = 'rechecking release and main immediately before requesting';
@@ -113,4 +120,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = { canRequest };
+module.exports = { ownerState };
