@@ -1,14 +1,21 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { canRequest } = require('./hub_owner.cjs');
+const { ownerState } = require('./hub_owner.cjs');
 
-test('only request a new import when the previous commit is known and different', () => {
-  const sha = 'd1c5fff'.padEnd(40, '1');
-  const previous = 'Re-synced 2 days ago from commit 123abcd.';
-  assert.equal(canRequest(previous + '\nRe-sync finished\nRe-sync requested', sha), true);
-  assert.equal(canRequest(previous.replace('123abcd', 'd1c5fff'), sha), false);
-  assert.equal(canRequest(previous + '\nQueued.', sha), false);
-  assert.equal(canRequest(previous + '\nRe-sync requested\nRe-sync finished', sha), false);
-  assert.equal(canRequest(previous + '\nRe-sync failed', sha), false);
-  assert.equal(canRequest('Unknown owner status', sha), false);
+const sha = 'd1c5fff'.padEnd(40, '1');
+const previous = 'Re-synced 2 days ago from commit 123abcd.';
+const finished = '\nRe-sync finished · commit 123abcd\nRe-sync requested';
+
+test('wait for both the receipt and activity before deciding', () => {
+  assert.equal(ownerState('Re-sync', sha), 'incomplete');
+  assert.equal(ownerState(previous, sha), 'incomplete');
+  assert.equal(ownerState(finished, sha), 'incomplete');
+  assert.equal(ownerState(previous + finished, sha), 'eligible');
+});
+
+test('suppress repeated or ambiguous requests', () => {
+  assert.equal(ownerState(previous.replace('123abcd', 'd1c5fff') + finished, sha), 'already imported');
+  assert.equal(ownerState(previous + '\nQueued.' + finished, sha), 'pending');
+  assert.equal(ownerState(previous + '\nRe-sync requested' + finished, sha), 'previous request unresolved');
+  assert.equal(ownerState(previous + '\nRe-sync failed' + finished, sha), 'previous request unresolved');
 });
