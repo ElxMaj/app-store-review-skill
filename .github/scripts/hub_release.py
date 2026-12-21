@@ -125,6 +125,12 @@ def check():
     return release, action
 
 
+def import_action(action, resync_current):
+    if action == "verified" and resync_current:
+        return "refresh"
+    return action
+
+
 def guard(release, action, probe):
     if probe or action == "verified":
         return
@@ -151,6 +157,7 @@ def run(args):
         if action != "verified":
             raise ValueError("Public verification pending. Scheduled checks will continue.")
         return
+    action = import_action(action, os.getenv("RESYNC_CURRENT") == "true" and not args.probe)
     guard(release, action, args.probe)
     if os.getenv("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
