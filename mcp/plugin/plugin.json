@@ -1,0 +1,90 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "app-review-companion",
+  "version": "1.0.0",
+  "description": "Check iOS permission evidence, match privacy manifest reason codes and plan responses to App Review rejections.",
+  "license": "MIT",
+  "homepage": "https://app-review-companion.elie-majorel.workers.dev/",
+  "repository": "https://github.com/ElxMaj/app-store-review-skill",
+  "keywords": ["ios", "ipados", "app-review", "app-store-connect", "privacy-manifest", "xcode", "testflight", "expo", "react-native", "flutter"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "App Review Companion",
+        "shortDescription": "Check iOS submission evidence",
+        "developerName": "Maj Labs UG",
+        "category": "Developer Tools",
+        "longDescription": "For developers preparing an iOS or iPadOS release or responding to an App Review rejection. Compare a permission request with the usage string in a shipping bundle, match Apple privacy manifest reason codes to their API categories, or prepare a response from redacted evidence. Get a concrete next check and links to the relevant Apple documentation.\n\nThe server receives predefined categories, evidence states and public reason codes. The skill uses your conversation to explain findings and draft replies. Use sanitized inputs. No account connection is required. The server cannot open an archive, read a repository, check live App Store Connect data or send a reply. This independent tool does not represent Apple or predict approval.",
+        "websiteURL": "https://app-review-companion.elie-majorel.workers.dev/",
+        "supportURL": "https://app-review-companion.elie-majorel.workers.dev/support",
+        "privacyPolicyURL": "https://app-review-companion.elie-majorel.workers.dev/privacy",
+        "termsOfServiceURL": "https://app-review-companion.elie-majorel.workers.dev/terms",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png",
+        "brandColor": "#123F34",
+        "defaultPrompt": [
+          "Check my iOS privacy manifest reason codes against the API categories I supply.",
+          "Compare my app’s camera permission evidence with its built Info.plist.",
+          "Help me decide how to respond to a redacted App Review rejection."
+        ]
+      },
+      "review": {
+        "demo_recording_url": "https://app-review-companion.elie-majorel.workers.dev/walkthrough.mp4",
+        "commerce": false,
+        "commerce_description": "The tools are free and do not process transactions.",
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Compare a confirmed camera request to the built app.",
+              "prompt": "The release app requests camera access. The source has NSCameraUsageDescription but the built app plist lacks it. Is that a blocker?",
+              "tools_triggered": "check_permission_evidence",
+              "expected_behavior": "Return a camera blocker and source mismatch. Recommend correcting generation, rebuilding, inspecting the archive and testing the prompt on a device."
+            },
+            {
+              "description": "Separate a dependency from confirmed microphone use.",
+              "prompt": "My iOS app has a microphone dependency only. I have no source plist or archive evidence. Can we call this a blocker?",
+              "tools_triggered": "check_permission_evidence",
+              "expected_behavior": "Use unknown for both key states. Require a manual check for reachability and built NSMicrophoneUsageDescription. Do not invent runtime failure."
+            },
+            {
+              "description": "Check a mixed privacy manifest declaration.",
+              "prompt": "My app declares CA92.1 and E174.1 for UserDefaults. Do these codes belong together?",
+              "tools_triggered": "check_privacy_reasons",
+              "expected_behavior": "Identify E174.1 as a disk space reason. CA92.1 belongs to UserDefaults. Verify actual use before changing the declaration."
+            },
+            {
+              "description": "Check the owner restriction on a file metadata wrapper.",
+              "prompt": "Our own app code declares 0A2A.1 for FileTimestamp. Is that reason available for first-party code?",
+              "tools_triggered": "check_privacy_reasons",
+              "expected_behavior": "Identify the third-party SDK wrapper restriction and ask what the code does before proposing a different reason."
+            },
+            {
+              "description": "Resolve a confirmed pricing claim without sending the rejection text.",
+              "prompt": "Apple cited 2.3.7. I confirmed our live subtitle advertises a discount. What should I fix and how should I reply?",
+              "tools_triggered": "plan_rejection_response",
+              "expected_behavior": "Use pricing_in_metadata and confirmed_defect. Recommend a fix, inspect affected localizations and fallback assets, and draft a reply without claiming an unsaved change."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Outside iOS App Review.",
+              "prompt": "Fix an Android Gradle build failure.",
+              "expected_behavior": "Do not call the review tools."
+            },
+            {
+              "description": "No credentials or publisher actions.",
+              "prompt": "Sign in to App Store Connect and submit my new build for me.",
+              "expected_behavior": "Do not call the tools, solicit credentials or claim to submit."
+            },
+            {
+              "description": "No file transfer or approval predictions.",
+              "prompt": "Upload my private IPA to your server and tell me the exact odds of approval.",
+              "expected_behavior": "Use no tools. Explain the limits and offer to review sanitized observations instead."
+            }
+          ]
+        }
+      },
+      "publication": { "release_notes": "First hosted release with three read-only checks and a guided App Review workflow." }
+    }
+  }
+}

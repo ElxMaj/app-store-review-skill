@@ -46,3 +46,15 @@ jobs:
           ruby -e 'require "yaml"; Dir[".github/workflows/*.yml"].each { |path| YAML.parse_file(path) }'
       - name: Check portable archive
         run: unzip -t app-store-review-skill.skill
+
+  mcp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run package && unzip -t dist/*.zip

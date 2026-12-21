@@ -1,0 +1,20 @@
+{
+  "name": "maj-labs-app-review-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "wrangler dev",
+    "check": "wrangler deploy --dry-run",
+    "package": "python3 package_plugin.py",
+    "smoke": "node smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

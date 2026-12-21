@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "app-review-companion",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-21",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./public" },
+  "limits": { "cpu_ms": 30 },
+  "ratelimits": [
+    {
+      "name": "REQUESTS",
+      "namespace_id": "4217621",
+      "simple": { "limit": 120, "period": 60 },
+    },
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false,
+      "head_sampling_rate": 0.01,
+      "persist": false,
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.001,
+      "persist": false,
+    },
+  },
+}

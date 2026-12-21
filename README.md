@@ -18,6 +18,8 @@ Open a new Codex, Claude Code or Cursor session in that project and ask for a re
 
 The first pass is read-only. Add a release archive or localized metadata when available. Use a sanitized checkout. The scanner skips common credential filenames and Fastlane review account folders, but cannot detect secrets embedded in other files. Keep sign-in details in App Store Connect.
 
+For a question without a checkout, connect [App Review Companion](mcp/README.md) to an MCP client. It checks permission evidence, privacy manifest reason codes and rejection response options using predefined inputs. The local scanner runs independently.
+
 ## What a finding looks like
 
 In the [fictional ParcelTrack report](https://elxmaj.github.io/app-store-review-skill/report/), a user taps **Scan label** to add a parcel.
