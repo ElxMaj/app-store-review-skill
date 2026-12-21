@@ -1,0 +1,85 @@
+name: ClaudePluginHub release sync
+
+on:
+  workflow_run:
+    workflows: ["Stable release published"]
+    types: [completed]
+  schedule:
+    - cron: "37 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: Test owner login without requesting a re-sync
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: claudepluginhub-release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: >-
+      github.repository == 'ElxMaj/app-store-review-skill' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      action: ${{ steps.check.outputs.action }}
+      release_id: ${{ steps.check.outputs.release_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: check
+        name: Compare release, main and both public versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/hub_release.py ${{ inputs.probe && '--probe' || '' }}
+
+  owner:
+    needs: check
+    if: inputs.probe || needs.check.outputs.action == 'stale'
+    environment: claudepluginhub
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      RELEASE_ID: ${{ needs.check.outputs.release_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Confirm the listing still needs an import
+        if: ${{ !inputs.probe }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/hub_release.py
+          grep -Fx "release_id=$RELEASE_ID" "$GITHUB_OUTPUT"
+          grep -Fx "action=stale" "$GITHUB_OUTPUT"
+          echo "$RELEASE_ID" > "$RUNNER_TEMP/release-id.txt"
+      - name: Reserve one attempt per release before using the owner account
+        if: ${{ !inputs.probe }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: claudepluginhub-${{ env.RELEASE_ID }}
+          path: ${{ runner.temp }}/release-id.txt
+          if-no-files-found: error
+          retention-days: 14
+      - name: Verify the owner and use only the free control
+        env:
+          MODE: ${{ inputs.probe && 'probe' || 'sync' }}
+          GH_TOKEN: ${{ github.token }}
+          CPH_EMAIL: ${{ secrets.CPH_EMAIL }}
+          CPH_PASSWORD: ${{ secrets.CPH_PASSWORD }}
+        run: node .github/scripts/hub_owner.cjs
+      - name: Verify both public versions after import
+        if: ${{ !inputs.probe }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/hub_release.py --wait

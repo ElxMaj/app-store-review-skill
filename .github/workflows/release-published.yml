@@ -1,0 +1,16 @@
+name: Stable release published
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  signal:
+    if: github.repository == 'ElxMaj/app-store-review-skill' && !github.event.release.prerelease
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      # The release runs on a tag. Keep credentials and code on main.
+      - run: echo "Trigger the main-branch ClaudePluginHub check."
