@@ -1,10 +1,11 @@
 {
   "name": "app-store-review",
   "displayName": "App Review Companion",
-  "version": "2.1.23",
-  "description": "Review iOS and iPadOS submission evidence, assess screenshots and store metadata, and draft replies to App Review rejections. Guided review only, without scripts or automated build scans.",
+  "version": "2.2.0",
+  "description": "Review iOS and iPadOS submission evidence, assess screenshots and store metadata, and draft replies to App Review rejections. Use optional read-only MCP tools to check permissions, privacy manifest reasons and response options.",
   "author": {"name": "Elie Majorel"},
   "homepage": "https://elxmaj.github.io/app-store-review-skill/",
+  "privacyPolicyUrl": "https://app-review-companion.elie-majorel.workers.dev/privacy",
   "repository": "https://github.com/ElxMaj/app-store-review-skill",
   "license": "MIT"
 }
