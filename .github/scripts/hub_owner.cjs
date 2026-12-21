@@ -20,6 +20,28 @@ function ownerState(text, sha) {
   return 'eligible';
 }
 
+function importedCommit(text, sha) {
+  const commit = text.match(importStatus)?.[1];
+  return commit && sha.startsWith(commit) ? commit : null;
+}
+
+async function confirmImport(page, sha) {
+  // A queued request and an unchanged public version cannot prove an import.
+  for (let attempt = 0; attempt < 10; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 10000));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.getByText('Verified owner', { exact: true }).waitFor();
+    if (page.url() !== owner) throw Error();
+    await page.getByText(importStatus).waitFor();
+    const commit = importedCommit(await page.locator('body').innerText(), sha);
+    if (commit) {
+      console.log('ClaudePluginHub confirmed import of commit', commit);
+      return;
+    }
+  }
+  throw Error();
+}
+
 async function run() {
   const { CPH_EMAIL, CPH_PASSWORD, GH_TOKEN, GITHUB_SHA, RELEASE_ID, MODE } = process.env;
   if (!CPH_EMAIL || !CPH_PASSWORD || !['probe', 'sync'].includes(MODE)) {
@@ -92,6 +114,10 @@ async function run() {
       return;
     }
     if (state !== 'eligible') {
+      if (process.env.DECISION === 'refresh') {
+        stage = 'checking eligibility for a new manual request (no click)';
+        throw Error();
+      }
       console.log('Only checking public versions.');
       return;
     }
@@ -102,10 +128,13 @@ async function run() {
         github('git/ref/heads/main').object.sha !== GITHUB_SHA || page.url() !== owner) throw Error();
 
     stage = 'requesting one free re-sync or confirming its receipt';
+    console.log('Requesting free re-sync for main commit', GITHUB_SHA);
     await button.click();
     await page.getByText(/Queued\. We.ll read your repo shortly|Re-synced just now from commit/i)
       .first().waitFor();
-    console.log('Owner request acknowledged. Checking the public versions separately.');
+    console.log('Owner request acknowledged.');
+    stage = 'waiting for the matching import receipt';
+    await confirmImport(page, GITHUB_SHA);
   } catch {
     console.error('ClaudePluginHub stopped while ' + stage + '. Check the owner page before retrying.');
     process.exitCode = 1;
@@ -120,4 +149,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = { ownerState };
+module.exports = { ownerState, importedCommit };

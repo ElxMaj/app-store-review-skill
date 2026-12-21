@@ -8,10 +8,17 @@ on:
     - cron: "37 */4 * * *"
   workflow_dispatch:
     inputs:
+      resync_current:
+        description: Request a real re-sync even if both public versions are current
+        type: boolean
+        default: false
       probe:
         description: Test owner login without requesting a re-sync
         type: boolean
         default: false
+
+env:
+  RESYNC_CURRENT: ${{ github.event_name == 'workflow_dispatch' && inputs.resync_current && !inputs.probe }}
 
 permissions:
   contents: read
@@ -43,25 +50,26 @@ jobs:
 
   owner:
     needs: check
-    if: inputs.probe || needs.check.outputs.action == 'stale'
+    if: inputs.probe || needs.check.outputs.action == 'stale' || needs.check.outputs.action == 'refresh'
     environment: claudepluginhub
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       RELEASE_ID: ${{ needs.check.outputs.release_id }}
+      DECISION: ${{ needs.check.outputs.action }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Confirm the listing still needs an import
+      - name: Confirm the release and import decision are unchanged
         if: ${{ !inputs.probe }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 .github/scripts/hub_release.py
           grep -Fx "release_id=$RELEASE_ID" "$GITHUB_OUTPUT"
-          grep -Fx "action=stale" "$GITHUB_OUTPUT"
+          grep -Fx "action=$DECISION" "$GITHUB_OUTPUT"
           echo "$RELEASE_ID" > "$RUNNER_TEMP/release-id.txt"
       - name: Reserve one attempt per release before using the owner account
         if: ${{ !inputs.probe }}

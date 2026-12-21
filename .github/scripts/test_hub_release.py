@@ -57,3 +57,12 @@ class HubReleaseTest(unittest.TestCase):
         old = datetime.now(timezone.utc) - timedelta(days=8)
         with self.assertRaises(ValueError):
             hub.guard({"id": 123, "published_at": old.isoformat()}, "stale", False)
+
+    @patch.object(hub, "github")
+    def test_manual_refresh_still_requires_an_unused_attempt(self, api):
+        self.assertEqual(hub.import_action("verified", False), "verified")
+        self.assertEqual(hub.import_action("verified", True), "refresh")
+        self.assertEqual(hub.import_action("propagating", True), "propagating")
+        api.return_value = {"total_count": 1}
+        with self.assertRaises(ValueError):
+            hub.guard(self.release, "refresh", False)
