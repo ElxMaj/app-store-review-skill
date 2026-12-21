@@ -28,3 +28,11 @@ Use the [quarterly research prompt](docs/research-prompt.md) when refreshing the
 Dependabot pull requests are disabled. The monthly `Action Pin Health` workflow verifies that every full GitHub Action SHA still matches its moving major-version tag. During the quarterly evidence refresh, maintainers review new major Action releases, GitHub advisories, and the release and security notes for every Action in use.
 
 `Registry Health` is scheduled to check ClaudePluginHub and Tessl each day at 08:17 UTC. GitHub can disable scheduled workflows after 60 days without repository activity, so the repository owner checks both maintenance schedules every month, re-enables them when needed, and owns their failure notifications. Vulnerability alerts stay enabled, but they do not replace the Action pin check.
+
+### ClaudePluginHub release sync
+
+Publishing a stable release signals a workflow on `main`. A four-hour check catches missed events. The sync reads the latest stable release and requires the tag and both Claude manifests to agree. Only two older public versions permit a free owner re-sync. Partial propagation, ambiguous metadata and newer versions require inspection. The daily Registry Health check stays independent.
+
+Keep the `claudepluginhub` environment limited to the `main` branch. Its `CPH_EMAIL` and `CPH_PASSWORD` secrets grant account access. Use a unique site password and review changes to workflows, the owner script and the npm lockfile. Run **ClaudePluginHub release sync** with **Test owner login** checked to verify access without making a request. The browser depends on the site's visible controls.
+
+The workflow reserves an attempt with a public release-ID artifact before signing in. Check the original run and [owner activity](https://www.claudepluginhub.com/settings/owned-plugins/elxmaj-app-store-review) if it fails. If the site never received a request, delete only that attempt's artifact and dispatch a fresh run on `main`. After seven days, use the free owner button manually. Never retry a queued import. The next check verifies both public versions.
