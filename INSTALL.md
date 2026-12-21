@@ -61,4 +61,8 @@ The skill does not need credentials for a source audit. Keep App Store Connect c
 
 From the app project, run `npx skills add ElxMaj/app-store-review-skill --agent cursor` to install the skill directly. Start a new Agent conversation and ask for an App Store submission audit. The Cursor plugin uses the same self-contained skill as Copilot, with four Python tools and ten reference guides. The slash command in this repository is specific to Claude Code.
 
+The Cursor plugin also declares the optional [App Review Companion](mcp/README.md) MCP server. Enable it for predefined read-only checks without signing in. Try “My app declares CA92.1 and E174.1 for UserDefaults. Do these codes belong together?” The client sends evidence states, categories or public reason codes to Maj Labs UG. Keep files, message text, identifiers and credentials out of tool calls. See [privacy details](PRIVACY.md). The direct skill install above includes only the local workflow.
+
+For MCP alone, add the [server configuration](.cursor-plugin/mcp.json) to your Cursor MCP settings, preserving any existing servers. Skip this step if the plugin has already configured the connection.
+
 Review the [privacy notice](PRIVACY.md) and [MIT license](LICENSE) before using the skill with a project.
