@@ -27,20 +27,46 @@ async function run() {
   let stage = 'opening sign-in';
   try {
     const page = await browser.newPage();
-    page.setDefaultTimeout(25000);
+    page.setDefaultTimeout(45000);
     const role = (type, name) => page.getByRole(type, { name, exact: true });
     await page.goto(origin + '/signin', { waitUntil: 'domcontentloaded' });
     await role('button', 'Sign in with email').waitFor();
     if (page.url() !== origin + '/signin') throw Error();
-    stage = 'signing in with the protected login';
-    await page.getByLabel('Email', { exact: true }).fill(CPH_EMAIL);
-    await page.getByLabel('Password', { exact: true }).fill(CPH_PASSWORD);
+    stage = 'entering the site email';
+    const email = page.getByLabel('Email', { exact: true });
+    const password = page.getByLabel('Password', { exact: true });
+    await email.fill(CPH_EMAIL);
+    stage = 'entering the site password';
+    await password.fill(CPH_PASSWORD);
+    stage = 'checking the completed form';
+    if (await email.inputValue() !== CPH_EMAIL || await password.inputValue() !== CPH_PASSWORD ||
+        !await email.evaluate(field => field.validity.valid) || page.url() !== origin + '/signin') {
+      throw Error();
+    }
+    stage = 'submitting the sign-in form';
     await role('button', 'Sign in with email').click();
-    await page.waitForURL(u => u.origin === origin && u.pathname !== '/signin',
-      { waitUntil: 'domcontentloaded' });
+    stage = 'waiting for sign-in confirmation';
+    try {
+      await page.waitForURL(u => u.origin === origin && u.pathname !== '/signin',
+        { waitUntil: 'domcontentloaded', timeout: 45000 });
+    } catch {
+      const text = await page.locator('body').innerText();
+      if (/invalid (email|password|credentials)|incorrect (email|password)/i.test(text)) {
+        stage = 'authenticating (credentials rejected)';
+        throw Error();
+      }
+      if (/too many|captcha|try again later|verify your email|verification code/i.test(text)) {
+        stage = 'authenticating (verification or cooldown required)';
+        throw Error();
+      }
+      // A client-side redirect can stall even after sign-in. Check the owner
+      // page directly without submitting another login.
+    }
 
-    stage = 'checking verified ownership and repository';
+    stage = 'opening the owner page';
     await page.goto(owner, { waitUntil: 'domcontentloaded' });
+    if (new URL(page.url()).pathname === '/signin') throw Error();
+    stage = 'checking verified ownership and repository';
     await role('heading', 'app-store-review').waitFor();
     await page.getByText('Verified owner', { exact: true }).waitFor();
     const repo = await role('link', repository).getAttribute('href');
