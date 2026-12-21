@@ -86,8 +86,7 @@ jobs:
           CPH_EMAIL: ${{ secrets.CPH_EMAIL }}
           CPH_PASSWORD: ${{ secrets.CPH_PASSWORD }}
         run: node .github/scripts/hub_owner.cjs
-      - name: Verify both public versions after import
-        if: ${{ !inputs.probe }}
+      - name: Verify both public versions after the owner check
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/hub_release.py --wait
